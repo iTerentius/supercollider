@@ -16,9 +16,13 @@
 // ~fxRouteReg.(\fxsDistort, \s3_sum, { |sig|
 //     ~fxg[\bitcrush].(sig, \brate.kr(44100), \bits.kr(8), \mix.kr(1), \mute.kr(0), \amp.kr(1))
 // });
-Ndef(\fxsGreyhole)[0] = {|delayTime=0.25, size=0.2, damp=0.1,  diff=0.5,  feedback=0.9, modDepth=0.5, modFreq=2.0 | 
-  var sig = Ndef.ar(\s1_sum, 2);
-  Greyhole.ar(sig, delayTime, size,  damp, diff, feedback, modDepth, modFreq)};
+// Registered (not plain [0]=) so other fx can be routed into it, e.g.
+// ~fxRoute.(\fxsDistort, \fxsGreyhole, 1.0)
+~fxRouteReg.(\fxsGreyhole, \s1_sum, { |sig|
+  Greyhole.ar(sig,
+    \delayTime.kr(0.25), \damp.kr(0.1), \size.kr(0.2), \diff.kr(0.5),
+    \feedback.kr(0.9), \modDepth.kr(0.5), \modFreq.kr(2.0))
+});
 // Biscuit
 // in=0, out=0,
 // drive=1.0,
@@ -91,9 +95,13 @@ Ndef(\fxsGreyhole).set(
 );
 Ndef(\lfo1, {LFSaw.ar(0.25)});
 
-Ndef(\fxsGreyhole).map(\modFreq,  { Ndef.kr(\lfo1).range(0.01,  2.0)});
-Ndef(\fxsGreyhole).map(\size,  Ndef(\lfo1));
-Ndef(\fxsGreyhold).map(\diff,  1/Ndef(\lfo1));
+// lfo1 swings -1..1, so scale it into a usable range for each control
+Ndef(\lfoSize, { Ndef.kr(\lfo1, 1).range(0.5, 3.0) });
+Ndef(\lfoDiff, { Ndef.kr(\lfo1, 1).range(0.1, 0.9) });
+Ndef(\lfoModFreq, { Ndef.kr(\lfo1, 1).range(0.01, 2.0) });
+Ndef(\fxsGreyhole).map(\modFreq,  Ndef(\lfoModFreq));
+Ndef(\fxsGreyhole).map(\size,  Ndef(\lfoSize));
+Ndef(\fxsGreyhole).map(\diff,  Ndef(\lfoDiff));
 ~apcBindParam.(\b3_s1_f, { |x| ~fxSetSend.(\ins1,  \s1,  x)});
 ~apcBindParam.(\b3_s2_f, { |x| ~fxSetSend.(\ins2,  \s1,  x)});
 ~apcBindParam.(\b3_s3_f, { |x| ~fxSetSend.(\ins3,  \s1,  x)});

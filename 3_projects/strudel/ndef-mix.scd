@@ -15,7 +15,7 @@
 ~fxSetSend.(\ins2,  \s1,  0.0);
 ~fxSetSend.(\ins3,  \s1,  0.7);
 ~fxSetSend.(\ins4,  \s1,  0.8);
-~fxUnsetSend.(\ins5,  \s1,  0.0);
+~fxSetSend.(\ins5,  \s1,  0.0);
 ~fxSetSend.(\ins9,  \s1,  0.0);
 
 ~fxSetSend.(\ins1,  \s2,  0.0);
@@ -27,7 +27,7 @@
 
 ~fxSetSend.(\ins1,  \s3,  0.0);
 ~fxSetSend.(\ins2,  \s3,  0.0);
-~fxsetSend.(\ins3,  \s3,  0.0);
+~fxSetSend.(\ins3,  \s3,  0.0);
 ~fxSetSend.(\ins4,  \s3,  0.3);
 ~fxSetSend.(\ins5,  \s3,  1.0);
 ~fxSetSend.(\ins9,  \s3,  1.0);
@@ -38,7 +38,7 @@
 ~fxSetSend.(\ins4,  \s4,  1.0);
 ~fxSetSend.(\ins5,  \s4,  1.0);
 ~fxSetSend.(\ins9,  \s4,  1.0);
-~fxUnsetSend.(\kk1,  \s3,  0.2);
+// ~fxSetSend.(\kk1,  \s3,  0.0);   // \kk1 is from the 2026.07.20 project
 ~fxRoute.(\fxsDistort, \fxsGreyhole,  1.0);
 ~fxUnroute.(\fxsDistort, \fxsGreyhole,  0.7);
 
@@ -57,9 +57,9 @@ Ndef(\fxsGreyhole).set(
 );
 )
 Ndef(\lfo1, {LFSaw.ar(0.25)});
-Ndef(\fxsGreyhole).map(\modFreq,  { Ndef.kr(\lfo1).range(0.01,  2.0)});
-Ndef(\fxsGreyhole).map(\size,  Ndef(\lfo1));
-Ndef(\fxsGreyhole).map(\diff,  Ndef(\lfo1));
+Ndef(\fxsGreyhole).map(\modFreq,  Ndef(\lfoModFreq));
+Ndef(\fxsGreyhole).map(\size,  Ndef(\lfoSize));   // scaled lfo1 versions: lib/fxSends.scd
+Ndef(\fxsGreyhole).map(\diff,  Ndef(\lfoDiff));
 
 (
 Ndef(\lfoRate, {
