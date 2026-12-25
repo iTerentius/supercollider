@@ -19,6 +19,16 @@ globalThis.registerControls = (...names) => names.forEach(n => { globalThis[n] =
 
 registerControls('f0ratio', 'f1ratio', 'modInd0', 'modInd1', 'att', 'rel');
 
+// Pattern SuperCollider from here (SC side: 0_startup/_includes/strudel-ctl.scd).
+//   nd('fxsGreyhole', 'size', sine.range(0.5, 3).segment(16))  - any Ndef control
+//   scfn('tempo', "<120 90>")                                  - a ~strudelFns entry
+// Names in single quotes: double quotes AND backticks become patterns here.
+globalThis.nd = (name, ctl, pat) => {
+  const key = name + '__' + ctl;
+  return registerControl(key)[key](pat);
+};
+globalThis.scfn = (name, pat) => nd('scfn', name, pat);
+
 // Strudel's evaluate() always expects the last expression to be a Pattern
 // (its REPL model treats every eval as "this is what's now playing") - a
 // file of nothing but assignments ends in an implicit `undefined`, which it

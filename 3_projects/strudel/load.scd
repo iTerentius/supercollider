@@ -16,6 +16,7 @@ var safeLoad = { |path|
     // s.sync;  // wait for Buffer.read /done callbacks
     // --- automation Pdefs (FX control, tempo, etc.) ---
     safeLoad.("lib/fxSends.scd");
+    safeLoad.("lib/fxKnobs.scd");   // APC40 device knobs, one page per fx
     safeLoad.("lib/insSlots.scd");
     // --- parts (one per voice, in any order) ---
     // --- bindings last (reads ~slots + ~autoSlots + ~phrFns populated by parts) ---

@@ -1,4 +1,11 @@
 (
+// Startup (ndef-channel-16s.scd) also creates a generic reverb on s1 and delay
+// on s2, which would double up with fxsGreyhole and fxsMod. Drop them for this
+// project; the ~fxAddFX calls below rebuild wet_bus without them.
+[\fxsVerb, \fxsDelay].do { |fx|
+    var envir = Ndef.dictFor(s).envir;
+    envir[fx] !? { |proxy| envir.removeAt(fx); proxy.clear };
+};
 ~fxAddSend.(\s3);
 ~fxAddSend.(\s4);
 ~fxAddSend.(\s5);
@@ -21,7 +28,7 @@
 ~fxRouteReg.(\fxsGreyhole, \s1_sum, { |sig|
   Greyhole.ar(sig,
     \delayTime.kr(0.25), \damp.kr(0.1), \size.kr(0.2), \diff.kr(0.5),
-    \feedback.kr(0.9), \modDepth.kr(0.5), \modFreq.kr(2.0))
+    \feedback.kr(0.9), \modDepth.kr(0.5), \modFreq.kr(2.0)) * \amp.kr(1)
 });
 // Biscuit
 // in=0, out=0,
@@ -118,3 +125,6 @@ Ndef(\fxsGreyhole).map(\diff,  Ndef(\lfoDiff));
 ~apcBindParam.(\b4_s6_f, { |x| ~fxSetSend.(\ins2,  \s4,  x)});
 ~apcBindParam.(\b4_s7_f, { |x| ~fxSetSend.(\ins3,  \s4,  x)});
 ~apcBindParam.(\b4_s8_f, { |x| ~fxSetSend.(\ins4,  \s4,  x)});
+
+// Strudel: scfn('distToVerb', "<0 0.7>") sets how much Distort feeds Greyhole
+~strudelFns !? { ~strudelFns[\distToVerb] = { |v| ~fxRoute.(\fxsDistort, \fxsGreyhole, v) } };
