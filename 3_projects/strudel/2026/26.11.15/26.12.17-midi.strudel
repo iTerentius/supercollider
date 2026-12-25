@@ -1,0 +1,121 @@
+// =====================================================
+//  STRUDEL SONG TEMPLATE
+//  groove (pattern) -> part (phrase per section) -> form
+//  One $: line per instrument, one orbit per stem.
+// =====================================================
+
+const mOut = { a: 'CC Bridge', b: 'MASCHINE Plus' };
+const chan = {
+  1: {midichannel: 1},
+  2: {midichannel: 2},
+};
+
+// ---------- FORM (comment a line to drop a section) ----------
+const form = mini('<' + [
+  'intro@8',
+  'verse@8',
+  'drop@8',
+  'verse@8',
+].join(' ') + '>')
+
+link()
+// ---------- INS1 : orbit 0 ----------
+const ins1 = { 
+  a: note("c2 [cs2 d2] ~ fs2"),
+  b: note("[ds2 d2] c2*2 [fs2 d2] -").every(8, (x) => x.stack(note("fs2").fast("4 8 16"))),
+  c: note("[fs2*4], [f2 -]")
+}
+const ins1Part = {
+  intro: "<a@8>".pick(ins1),
+  verse: "<b@8>".pick(ins1),
+  drop:  "<c@8>".pick(ins1),
+}
+$: midicmd("clock*96").midi('CC Bridge')
+
+_$: form.pickRestart(ins1Part)
+  .midi(mOut.a, chan[1])
+// .ccn(21).ccv(sine.slow(4))
+
+_$: note("c2 - [cs2 e2] fs2").struct("x - [x -] x".fast(1))
+  // .every(4, euclid(3,8).fast(4))
+  // .struct("x - [x -] [x -] [- x] x - x")
+.midi(mOut.a, chan[1])
+// .every(2, () => {})
+// .midi(mOut.b, chan[2])
+
+_$: note("d2 a2").struct("x [- x] - x").every(4, fast("2 4"))
+// .midi(mOut.b, chan[2])
+.mask("t [f t t f]".fast(2))
+.midi(mOut.a, chan[1])
+
+_$: 
+// note("c2 a2 <{a3 e2 c3}%3 {e2 c3 g2}%5>")
+note("c2 <ds2 b2, f2 fs2 es2>")
+  .struct("x - [x -] x [x -] [x x]")
+  .slow(1)
+  // .every(4, rev)
+// note("c2!2 b2<[ds2 cs2] [e2 es2 f2 fs2]>")
+// note("c2!2 b2<[ds2 cs2] [e2 es2 f2 fs2]>").fast(saw.range(1, 8).floor().segment(4).slow(4))
+// note(saw.range(36, 40)).ply(saw.range(1, 7).floor().segment(8))
+.midi(mOut.b, {midichannel:1})
+.legato(4)
+
+
+_$:
+// note("<0 1 2!2 3>".pick(["g a", "e f", "f g f g" , "g c d"]).add(12))
+note("d4 e4 a5 - <-!2 g4> -".every(2, add("<3>"))).fast("<1 2>")
+.midi(mOut.b, {midichannel:1})
+// .legato(2)
+// $: 
+//   // note("c2 [cs2 d2] ~ cs2")
+//   note("c2 [cs2 d2]")
+//   // .struct("x _ _ [x -]")
+//   .ccn(21).ccv(sine.slow(4))
+//   .midi('CC Bridge')
+//   .legato(4)
+
+const kita = {
+  a: note("c2 - ds2 [c2 e2!3 ], {d2!3 ds2}*2"),
+  b: note("c2*4, {d2!3 ds2}*4")
+}
+
+_$:
+ "a b".slow(4).pickRestart(kita)
+.midi(mOut.b, chan[1])
+
+const bda = {
+  a: note("e2 c2").struct("[x -] x - x"),
+  b: note("c2*4, {d2!3 ds2}*4")
+}
+const hha = {
+  a: note("ds2, [d2*4]").fast(1),
+  b: note("ds2*4")
+}
+const sna = {
+  a: note("cs2(2,16,1)/2"),
+  b: note("cs2").fast("8 [16 32] 2 4")
+}
+
+$:
+ "a@4".slow(1).pickRestart(bda)
+.midi(mOut.b, chan[1])
+$:
+ "<a@8 b@4>".slow(1).pickRestart(hha)
+.midi(mOut.b, chan[1])
+$:
+ "<a@8 b@4>".slow(1).pickRestart(sna)
+.midi(mOut.b, chan[1])
+
+$:
+  note("c2 [e2 g2]")
+// n("0 2 4 7").slow(4).scale("D:dorian")  
+  .struct("x(3,8)/2")
+  // .fast("1 2")
+  .legato("4.5 4")
+  .midi(mOut.b, chan[2])
+_$:
+n("0 7 2 4".add("<4 7> <2 4>")).scale("D:dorian")
+  .struct("x(5,8)").fast("1 2")
+  .late(.125)
+  // .legato("2.5 2")
+  .midi(mOut.b, chan[2])

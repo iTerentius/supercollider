@@ -1,0 +1,89 @@
+
+// =====================================================
+//  STRUDEL SONG TEMPLATE
+//  groove (pattern) -> part (phrase per section) -> form
+//  One $: line per instrument, one orbit per stem.
+// =====================================================
+
+const mOut = { a: 'CC Bridge', b: 'MASCHINE Plus' };
+const chan = {
+  1: {midichannel: 1},
+  2: {midichannel: 2},
+};
+
+// ---------- FORM (comment a line to drop a section) ----------
+// const form = arrange(
+//     [8, 'intro'],
+//     [8, 'verse'],
+//     [8, 'drop'],
+//     [8, 'verse'],
+//   );
+
+link()
+$: midicmd("clock*96").midi('CC Bridge')
+
+const kita = {
+  a: note("c2 - ds2 [c2 e2!3 ], {d2!3 ds2}*2"),
+  b: note("c2*4, {d2!3 ds2}*4")
+}
+
+_$:
+ "a b".slow(4).pickRestart(kita)
+.midi(mOut.b, chan[1])
+
+const bda = {
+  a: note("e2 c2")
+    .struct("[x -] x - x")
+    .fast(2),
+  b: note("e2 c2").struct("[- x] - x x").fast(1),
+}
+const hha = {
+  a: note("ds2, [d2*4]").fast(1),
+  b: note("ds2*4")
+}
+const sna = {
+  a: note("cs2(2,16,1)/2"),
+  fill: note("cs2").fast("8 [16 32] 2 4")
+}
+
+$:
+ `<
+    a@4 
+    b@4
+  >`
+  .slow(1).pickRestart(bda)
+  .midi(mOut.b, chan[1])
+$:
+ `<
+    a@8 
+    b@4
+  >`
+  .slow(1).pickRestart(hha)
+  .midi(mOut.b, chan[1])
+$:
+ `<
+    a@8
+  >`
+  .slow(1).pickRestart(sna)
+  .midi(mOut.b, chan[1])
+
+$:
+  note("c2@4 [e2 g2]@4")
+// n("0 2 4 7").slow(4).scale("D:dorian")  
+  // .struct("x(3,8)/2")
+  // .fast("1 2")
+  .legato("4.5 4")
+  .midi(mOut.b, chan[2])
+_$:
+n("0 7 2 4".add("<4 7> <2 4>")).scale("D:dorian")
+  .struct("x(5,8)").fast("1 2")
+  .late(.125)
+  // .legato("2.5 2")
+  .midi(mOut.b, chan[2])
+
+$:
+note("c3@4")
+.legato(3)
+.midi(mOut.b, chan[3])
+
+

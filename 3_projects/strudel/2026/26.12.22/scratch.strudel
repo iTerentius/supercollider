@@ -1,0 +1,54 @@
+// =====================================================
+//  STRUDEL SONG TEMPLATE
+//  groove (pattern) -> part (phrase per section) -> form
+//  One $: line per instrument, one orbit per stem.
+// =====================================================
+
+const mOut = { a: 'CC Bridge', b: 'MASCHINE Plus' };
+const chan = {
+  1: {midichannel: 1},
+  2: {midichannel: 2},
+};
+
+// ---------- FORM (comment a line to drop a section) ----------
+const form = arrange(
+  [8, pure('intro')],
+  [8, pure('verse')],
+  [8, pure('drop')],
+  [8, pure('verse')],
+)
+link()
+
+// ---------- INS1 : orbit 0 ----------
+const bd1 = {
+  a: n("8 1 [4 3] 2 0 2 [~ 3] 4").s("Bass_Drums"),
+  b: n("1 [4 3] [~ 3] 4").s("Bass_Drums"),
+
+}
+const bd1Part = {
+  intro: "<a@8>".pick(bd1),
+  verse: "<b@8>".pick(bd1),
+  drop:  "<a@8>".pick(bd1),
+}
+$: form.pickRestart(bd1Part)
+  // .room(.8).roomsize(0.8)
+  // .delay("1:.5:.9")
+  .orbit(0)
+
+// ---------- INS1 : orbit 0 ----------
+const hh1 = {
+  a: 
+  n("0 .. 3").s("Hats")
+  .struct("x - x x")
+  .fast(4)
+}
+const hh1Part = {
+  intro: "<a@8>".pick(hh1),
+  verse: "<a@8>".pick(hh1),
+  drop:  "<a@8>".pick(hh1),
+}
+$: form.pickRestart(hh1Part)
+  // .room(.8).roomsize(0.8)
+  // .delay("1:.5:.9")
+  .orbit(1)
+

@@ -14,6 +14,8 @@ var safeLoad = { |path|
 {
     // (dir +/+ "lib/samples.scd").load;
     // s.sync;  // wait for Buffer.read /done callbacks
+    // --- StrudelDirt overrides: FM-enabled oscillators (.fm/.fmh in OSC mode) ---
+    safeLoad.("lib/fmSynths.scd");
     // --- automation Pdefs (FX control, tempo, etc.) ---
     safeLoad.("lib/fxSends.scd");
     safeLoad.("lib/fxKnobs.scd");   // APC40 device knobs, one page per fx

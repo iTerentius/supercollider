@@ -1,0 +1,63 @@
+// =====================================================
+//  STRUDEL SONG TEMPLATE
+//  groove (pattern) -> part (phrase per section) -> form
+//  One $: line per instrument, one orbit per stem.
+// =====================================================
+
+// ---------- FORM (comment a line to drop a section) ----------
+const form = mini('<' + [
+  'intro@8',
+  'verse@16',
+  'drop@8',
+  'verse@8',
+].join(' ') + '>')
+
+
+// ---------- INS1 : orbit 0 ----------
+const ins1 = {
+  a: s("bd*4 ~").delay("1:.125:.9"),
+}
+const ins1Part = {
+  intro: "<a@8>".pick(ins1),
+  verse: "<a@8>".pick(ins1),
+  drop:  "<a@8>".pick(ins1),
+}
+$: form.pickRestart(ins1Part)
+  .room(.8).roomsize(0.8)
+  // .delay("1:.5:.9")
+  .orbit(0)
+
+
+// ---------- INS2 : orbit 1 ----------
+const ins2 = {
+  a: note("c2 eb2 g1 bb1 _").s("square, sawtooth")
+  // .penv("<.5 0 7 -2>*2")
+  .fm(isaw.mul(4))
+  // .fm2(saw.mul(8))
+  // .fm3(square.mul(6))
+  .fmh("<8 4 2>"),
+}
+const ins2Part = {
+  intro: "<a@8>".pick(ins2),
+  verse: "<a@8>".pick(ins2),
+  drop:  "<a@8>".pick(ins2),
+}
+$: form.pickRestart(ins2Part)
+  .lpf(800)
+  .delay(".8:1:.8")
+  .room(0.5).roomsize(0.8)
+  .orbit(1)
+
+
+// ---------- INS3 : orbit 2 ----------
+const ins3 = {
+  a: s("hh*8"),
+}
+const ins3Part = {
+  intro: "<a@8>".pick(ins3),
+  verse: "<a@8>".pick(ins3),
+  drop:  "<a@8>".pick(ins3),
+}
+$: form.pickRestart(ins3Part)
+  .gain(.6)
+  .orbit(2)
