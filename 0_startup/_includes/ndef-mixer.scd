@@ -17,6 +17,15 @@
 ~fxSendSumName = { |sendSym| var nm; nm = (sendSym.asSymbol ++ "_sum").asSymbol; nm };
 ~fxTapName     = { |trackSym, sendSym| var nm; nm = (trackSym.asSymbol ++ "_to_" ++ sendSym.asSymbol).asSymbol; nm };
 
+// names of existing Ndefs starting with prefix, minus the mixer's own taps
+// (ins1_to_s1, fxsA_into_fxsB), which share the prefix but aren't tracks/returns
+~fxScan = { |prefix|
+    Ndef.dictFor(s).envir.keys.asArray.select({ |k|
+        var str = k.asString;
+        str.beginsWith(prefix) and: { str.contains("_to_").not } and: { str.contains("_into_").not }
+    })
+};
+
 // init or rebuild everything visible right now
 ~fxInit = {
     var insPrefix, fxPrefix, sends, master, out;
@@ -35,7 +44,7 @@
     // Ndef.all is keyed by SERVER NAME (server.name -> ProxySpace), not by Ndef
     // name — scanning it directly always finds nothing. Actual Ndef keys live
     // one level deeper, in that server's ProxySpace .envir.
-    tracks = Ndef.dictFor(s).envir.keys.asArray.select({ |k| k.asString.beginsWith(insPrefix) });
+    tracks = ~fxScan.(insPrefix);
     ~fxState[\tracks] = tracks.copy;
 
     // taps  set source first then play
@@ -85,7 +94,7 @@
 
     if(Ndef.all[\wet_bus].isNil) { Ndef(\wet_bus) };
     Ndef(\wet_bus).fadeTime = 0.02;
-    fxNames = Ndef.dictFor(s).envir.keys.asArray.select({ |k| k.asString.beginsWith(fxPrefix) });
+    fxNames = ~fxScan.(fxPrefix);
     Ndef(\wet_bus).source = {
         var items, mix;
         items = fxNames.collect({ |fx| Ndef.ar(fx, 2) });
@@ -176,7 +185,7 @@
 ~fxAddFX = { |fxSym|
     var fxPrefix, fxNames;
     fxPrefix = ~fxConf[\fxPrefix];
-    fxNames = Ndef.dictFor(s).envir.keys.asArray.select({ |k| k.asString.beginsWith(fxPrefix) });
+    fxNames = ~fxScan.(fxPrefix);
     Ndef(\wet_bus).fadeTime = 0.02;
     Ndef(\wet_bus).source = {
         var items, mix;
