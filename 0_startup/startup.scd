@@ -403,6 +403,7 @@ if((effectiveHost != "zynthian") && (effectiveHost != "raspberrypi")) {
         // touch any existing mixer/synth/sample setup (unlike nvim-strudel's
         // own auto_superdirt launcher, which does all of that).
         (basePath +/+ "_includes/strudel-superdirt.scd").load;
+        (basePath +/+ "_includes/strudel-ctl.scd").load;        // nd()/scfn(): pattern Ndefs + functions from Strudel
 
         ("Setup done! (" ++ platform ++ " / " ++ hostname ++ ")").postln;
     };
