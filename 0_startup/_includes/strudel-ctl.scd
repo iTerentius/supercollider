@@ -7,7 +7,8 @@
 //   scfn('tempo', "<120 90>")                                  -> ~strudelFns[\tempo].(x)
 //
 // They arrive as ordinary event keys: \fxsGreyhole__size, \scfn__tempo (split at
-// the first double underscore). Unknown Ndefs/functions are ignored.
+// the first double underscore). nd('fxsA_into_fxsB', 'amt', x) creates that
+// fx-to-fx route if needed. Unknown Ndefs/functions are ignored.
 // Setting a control replaces any LFO mapped to it; the last value stays.
 //
 // Globals: ~strudelFns
@@ -40,7 +41,8 @@ if(~dirt.isNil) {
                         // Server messages sent by func get s.latency added again
                         SystemClock.sched((latency - s.latency).max(0), {
                             env.use {
-                                try { func.value(val) } { |err|
+                                // 2nd argument: seconds left until the event sounds
+                                try { func.value(val, latency.min(s.latency).max(0)) } { |err|
                                     "[strudelCtl] % failed: %".format(name, err.errorString).warn;
                                 };
                             };
@@ -48,6 +50,19 @@ if(~dirt.isNil) {
                         });
                     };
                 } {
+                    // 'fxsA_into_fxsB': make the route the first time it's used
+                    var route = target.asString.split($_);
+                    if(name == \amt and: { val.isNumber } and: { val != 0 }
+                        and: { route.size == 3 } and: { route[1] == "into" }) {
+                        env.use {
+                            var from = route[0].asSymbol, to = route[2].asSymbol;
+                            var st = ~fxRouteState !? { ~fxRouteState[to] };
+                            if(st.notNil and: { st[\from].includes(from).not }
+                                and: { Ndef.dictFor(s).envir[from].notNil }) {
+                                ~fxRoute.(from, to, val);
+                            };
+                        };
+                    };
                     if(val.isNumber and: { Ndef.dictFor(s).envir[target].notNil }) {
                         s.makeBundle(latency, { Ndef(target).set(name, val) });
                     };

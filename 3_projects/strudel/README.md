@@ -1,6 +1,6 @@
 # Strudel + SuperCollider + ndef-mixer
 
-The current setup on one page. Last checked against the code 2026-12-26.
+The current setup on one page. Last checked against the code 2026-12-27.
 
 ## Signal flow
 
@@ -25,11 +25,22 @@ Orbits count from 0 and ins from 1: `.orbit(2)` is `ins3`.
 
 ## Start a session
 
-1. Boot SC. `startup.scd` loads the mixer, SuperDirt and the APC40.
-2. Evaluate `load.scd` for this project's effects and knobs.
-3. In a `.strudel` file, `<C-CR>` evaluates and `<leader>ss` stops. The prelude loads on connect.
+1. Start SC. `startup.scd` runs `boot.scd`: 808_kit samples, effects, knobs, starting send levels.
+2. Open a `.strudel` file. `<C-CR>` evaluates, `<leader>ss` stops. The prelude loads on connect.
 
-`ndef-mix.scd` is the live scratch file: samples, sends, routes, tempo, recording.
+Per file, as ordinary lines (single quotes; repeats are ignored):
+
+```javascript
+$: loadSamples('Ghosthack/*', 'Hoarder')              // folders inside _samples/
+$: record('ins1 ins2 fxsGreyhole', 'my-song')         // starts on the next cycle
+$: record(0)                                          // stops; edit the line above into this
+```
+
+- `Folder/*` loads each subfolder as its own sound; `Folder` loads that one folder.
+- `record(1)` records `~recDefault` (set in `boot.scd`). Stems go to `~/Music/recordings`.
+- Stopping Strudel doesn't stop a recording. Use `record(0)`, or `~stemStopNow.()` in SC.
+
+`ndef-mix.scd` is now an optional scratch file.
 
 ## Mix and route (SuperCollider)
 
@@ -89,12 +100,12 @@ $: nd('ins1_to_s1', 'amt', "<0 0.9>")                     // a send
 $: nd('dry_mix', 'ins1_dry', "<1 0>")                     // a track's dry level
 $: nd('fxsDistort_into_fxsGreyhole', 'amt', "<0 0.5>")    // a route
 $: scfn('tempo', "<120 90>")                              // BPM
-$: scfn('distToVerb', "<0 0.7>")                          // creates the route itself
+$: scfn('distToVerb', "<0 0.7>")                          // same route, as a function
 ```
 
 - Names take **single quotes**. Double quotes and backticks become patterns.
 - Continuous signals (`sine`, `saw`) need `.segment(n)`.
-- For sends to `s3`-`s6` and for routes, run `~fxSetSend` / `~fxRoute` once in SC first.
+- Sends (`ins1_to_s3`) work right away. Routes are created the first time you use them.
 - The last value stays when the pattern stops.
 
 Add your own function in SC: `~strudelFns[\name] = { |v| ... };`
@@ -139,12 +150,14 @@ On bank 1, Record Arm picks the effect: 1 Greyhole, 2 Mod, 3 Distort, 4 Glitch.
 | Effect dead after `.clear` | Evaluate `load.scd` |
 | Level keeps building | Two effects feed each other. `~fxUnroute` one, and start at 0.2 or lower |
 | `nd()` does nothing | Misspelled Ndef names are ignored silently. Check the name, then `bmix` / `wfmix` / `amp` |
+| No sound, no `SuperDirt ready` line at startup | SC lost server replies while loading. Restart SC. If it returns, add `s.sync;` between the heavy `.load` lines in `startup.scd` |
 | Constant "late" messages | Clock drift after sleep, fixed in the nvim-strudel fork. If it returns, restart the Strudel server |
 
 ## Where things live
 
 | File | Holds |
 |---|---|
+| `boot.scd` | what loads at startup, send levels, `record`, `loadSamples` |
 | `lib/fxSends.scd` | effects, LFOs, send faders: the file to edit |
 | `lib/fxKnobs.scd` | APC40 device knob table |
 | `prelude.strudel` | `nd`, `scfn` and other Strudel helpers |

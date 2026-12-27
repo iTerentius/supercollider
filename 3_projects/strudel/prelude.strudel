@@ -29,6 +29,15 @@ globalThis.nd = (name, ctl, pat) => {
 };
 globalThis.scfn = (name, pat) => nd('scfn', name, pat);
 
+// Per-file samples and stem recording (SC side: boot.scd). Repeats are ignored,
+// so these can sit in a file as ordinary $: lines. Single quotes only.
+//   $: loadSamples('Ghosthack/*', 'Hoarder')         - folders inside _samples/
+//   $: record('ins1 ins2 fxsGreyhole', 'my-song')    - start on the next cycle
+//   $: record(0)                                     - stop (record(1) = default list)
+globalThis.loadSamples = (...paths) => stack(...paths.map((p) => scfn('samples', pure(p))));
+globalThis.record = (what, name = 'strudel') =>
+  scfn('record', pure(typeof what === 'string' ? name + ':' + what : what));
+
 // Strudel's evaluate() always expects the last expression to be a Pattern
 // (its REPL model treats every eval as "this is what's now playing") - a
 // file of nothing but assignments ends in an implicit `undefined`, which it

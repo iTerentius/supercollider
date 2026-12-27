@@ -130,14 +130,14 @@
 ~stemDiskStart = { |tracks=#[], returns=#[], fileBase="take", dirPath="",
                     clock=nil, addAction=\addToTail, autoSplit=true, splitCodec=\pcm_s24le,
                     captureHistory=false, captureMidi=false, captureCC=false,
-                    encodeMp3=true, deleteMixWav=true|
+                    encodeMp3=true, deleteMixWav=true, startLatency=nil|
 
     var tIdx, rIdx, idxs, numChans, buf, defName, d, dstr, fullPath, baseName, sessionDir, baseDir, c, startBeat, synth;
     var names, sidecarPath, stemsDir, midiDir, ffmpegPath, ccLogPath;
     var sanitize, writeSidecar, doSplit, mkDirIfNeeded, findBin, debug, makeFinalize, finalize, didFinalize;
     // MIDI capture state
     var midiLog, midiStartBeat, bpmAtStart, ppqn, midiActive, midiCbOrig, midiCbCount;
-    var midiPath;
+    var midiPath, begin;
 
     debug = true;
     didFinalize = false;
@@ -413,7 +413,7 @@
 
     numChans = idxs.size * 2;
 
-    c.schedAbs(startBeat, {
+    begin = {
         mkDirIfNeeded.(sessionDir);
         mkDirIfNeeded.(midiDir);
         buf = Buffer.alloc(s, 65536, numChans);
@@ -429,7 +429,14 @@
         // Place DiskOut at the root node tail — AFTER the default group and all
         // MixerChannel fadergroups (including post-send synths), so In.ar reads
         // current-block values written by sends/FX rather than zeroed bus state.
-        synth = Synth.new(defName, [\bufnum, buf], RootNode(s), \addToTail);
+        // startLatency (seconds): set up now, start writing exactly that far ahead.
+        if(startLatency.isNil) {
+            synth = Synth.new(defName, [\bufnum, buf], RootNode(s), \addToTail);
+        } {
+            s.makeBundle(startLatency, {
+                synth = Synth.new(defName, [\bufnum, buf], RootNode(s), \addToTail);
+            });
+        };
         makeFinalize.();
 
         // --- History start ---
@@ -517,7 +524,8 @@
             rescueSplit: { Routine({ doSplit.() }).play(AppClock) }
         );
         nil
-    });
+    };
+    if(startLatency.isNil) { c.schedAbs(startBeat, begin) } { begin.value };
 
     { |beats=1|
         var stopBeat;

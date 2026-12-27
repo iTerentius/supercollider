@@ -322,9 +322,13 @@ if((effectiveHost != "zynthian") && (effectiveHost != "raspberrypi")) {
         // --- Mixer channels (with conditional controller bindings)
         // "_includes/mixer-channel-16s.scd".loadRelative;
         // "_includes/ndef2mixer-channel.scd".loadRelative;  // routes Ndefs into ddwMixerChannel strips — depends on mixer-channel-16s.scd above, orphaned while that's disabled
+        // Every s.sync below lets sclang read the server's replies. It can't while
+        // files load, and too many waiting replies overflow the socket: Ndefs and
+        // SuperDirt then wait forever for a lost one (no master, no sound).
         (basePath +/+ "_includes/ndef-mixer.scd").load;
         (basePath +/+ "_includes/ndef-fx-route.scd").load;      // fx-to-fx routing (~fxRoute), needs ~fxAddFX
         (basePath +/+ "_includes/ndef-channel-16s.scd").load;
+        s.sync;
         (basePath +/+ "_includes/ndef-channel-apc.scd").load;   // optional, APC40 bindings
         // Internet-radio input strip (Ndef \insRadio). Needs ~ndefChanMk/
         // ~fxSetSend from the two files above, so must load after them.
@@ -368,7 +372,10 @@ if((effectiveHost != "zynthian") && (effectiveHost != "raspberrypi")) {
         // that explicitly set s.latency ~= 0.767 - nothing in this file sets s.latency
         // that high anymore on any platform, so this was computing a NEGATIVE clock
         // latency (0.2 - 0.567 = -0.367) everywhere, causing pattern scheduling jitter.
-        ~link = LinkClock(1).latency_(s.latency);
+        // queueSize: the default 256 only holds ~85 tasks. Every Ndef change waits here
+        // for the next beat, so startup overflowed it ("scheduler queue is full")
+        // and silently lost Ndef updates and forks.
+        ~link = LinkClock(1, queueSize: 8192).latency_(s.latency);
         ~link.permanent = true;
 
         TempoClock.default = ~link;
@@ -402,8 +409,11 @@ if((effectiveHost != "zynthian") && (effectiveHost != "raspberrypi")) {
         // `s` in place; does not reboot the server, run Server.killAll, or
         // touch any existing mixer/synth/sample setup (unlike nvim-strudel's
         // own auto_superdirt launcher, which does all of that).
+        s.sync;
         (basePath +/+ "_includes/strudel-superdirt.scd").load;
+        s.sync;
         (basePath +/+ "_includes/strudel-ctl.scd").load;        // nd()/scfn(): pattern Ndefs + functions from Strudel
+        (basePath.dirname +/+ "3_projects/strudel/boot.scd").load; // samples, fx, sends, record: comment out to skip
 
         ("Setup done! (" ++ platform ++ " / " ++ hostname ++ ")").postln;
     };

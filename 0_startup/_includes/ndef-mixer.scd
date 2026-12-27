@@ -170,22 +170,29 @@
 
 // add a new send at runtime
 ~fxAddSend = { |sendSym|
-    var sends, sn;
+    var sends, sn, tapsForSend;
     sends = ~fxState[\sends];
     if(sends.includes(sendSym).not) {
         ~fxState[\sends] = sends.add(sendSym);
         sn = ~fxSendSumName.(sendSym);
         if(Ndef.all[sn].isNil) { Ndef(sn) };
         Ndef(sn).fadeTime = 0.02;
-        Ndef(sn).source = { Silent.ar(2) };
 
-        // create taps for existing tracks (wake through dry_mix/sum references)
+        // create taps for existing tracks, all at amt 0
         ~fxState[\tracks].do { |tr|
             var tn;
             tn = ~fxTapName.(tr, sendSym);
             if(Ndef.all[tn].isNil) { Ndef(tn) };
             Ndef(tn).fadeTime = 0.02;
             Ndef(tn).source = { |amt = 0| var src; src = Ndef.ar(tr, 2) * amt; src };
+        };
+
+        // the sum reads every tap from the start, so setting \amt on a tap is
+        // enough (~fxSetSend, or nd('ins1_to_s3', 'amt', x) from Strudel)
+        tapsForSend = ~fxState[\tracks].collect({ |tr| ~fxTapName.(tr, sendSym) });
+        Ndef(sn).source = { |amp = 1|
+            var items = tapsForSend.collect({ |tname| Ndef.ar(tname, 2) });
+            (if(items.isEmpty, { Silent.ar(2) }, { Mix(items) })) * amp
         };
     };
     sendSym

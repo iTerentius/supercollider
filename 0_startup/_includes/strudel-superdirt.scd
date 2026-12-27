@@ -19,6 +19,7 @@
 
 (
 ~dirt = SuperDirt(2, s);
+~dirt.doNotReadYet = true;   // index samples only; audio is read the first time it plays
 
 // Per-voice mixing: one audio bus per SuperDirt orbit, feeding straight into
 // EXISTING ins9-12 channel strips (already built + already wired into
