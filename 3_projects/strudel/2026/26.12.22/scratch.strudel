@@ -12,43 +12,60 @@ const chan = {
 
 // ---------- FORM (comment a line to drop a section) ----------
 const form = arrange(
-  [8, pure('intro')],
-  [8, pure('verse')],
-  [8, pure('drop')],
-  [8, pure('verse')],
+  [8, pure('intro').slow(8)],
+  [8, pure('verse').slow(8)],
+  [8, pure('drop').slow(8)],
+  [8, pure('verse').slow(8)],
+  [8, pure('outro').slow(8)],
 )
 link()
+
+// FX Mods
+_$: nd('fxsDistort', 'bbits', sine.range(3.0,6.0).slow(1).segment(4))
+$: nd('fxsDistort', 'drive', isaw.range(0.0,5).fast(4).segment(8))
+_$: nd('ins1_to_s1', 'amt', "<0.4 0.9>")
+$: nd('ins1_to_s3', 'amt', "<0.0 0.5@2>").slow(2)
 
 // ---------- INS1 : orbit 0 ----------
 const bd1 = {
   a: n("8 1 [4 3] 2 0 2 [~ 3] 4").s("Bass_Drums"),
-  b: n("1 [4 3] [~ 3] 4").s("Bass_Drums"),
+  af1: n("3 .. 0").struct("- [x*8] [x*4] [x -]").s("Bass_Drums"),
+  b: n("1 [4 3] [~ 3] 4").note("c2 a2").s("Bass_Drums"),
+  c: "-",
+  d: n("0 .. 3").struct("x [x x] - x").note("c2 [d2 a2] ~ c2").s("Bass_Drums, Bass_Drops"), 
 
 }
 const bd1Part = {
-  intro: "<a@8>".pick(bd1),
-  verse: "<b@8>".pick(bd1),
-  drop:  "<a@8>".pick(bd1),
+  intro: "<a af1>".pick(bd1),
+  verse: "<b@7 c>".pick(bd1),
+  drop:  "<d@1 c>".pick(bd1),
+  outro:  "<b c d>".pick(bd1),
 }
 $: form.pickRestart(bd1Part)
   // .room(.8).roomsize(0.8)
   // .delay("1:.5:.9")
   .orbit(0)
 
+
 // ---------- INS1 : orbit 0 ----------
 const hh1 = {
   a: 
   n("0 .. 3").s("Hats")
   .struct("x - x x")
-  .fast(4)
+  .fast(4),
+  b: 
+  n("0 .. 3").s("Hats")
+  .struct("x(5,8)")
+  .fast(2),
+  c:
+  n("0 .. 3").s("Hats")
 }
 const hh1Part = {
   intro: "<a@8>".pick(hh1),
-  verse: "<a@8>".pick(hh1),
-  drop:  "<a@8>".pick(hh1),
+  verse: "<b@8>".pick(hh1),
+  drop:  "<c@8>".pick(hh1),
+  outro: "a c b".pick(hh1),
 }
 $: form.pickRestart(hh1Part)
-  // .room(.8).roomsize(0.8)
-  // .delay("1:.5:.9")
-  .orbit(1)
+  .orbit(0)
 

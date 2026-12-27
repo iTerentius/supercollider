@@ -34,7 +34,7 @@
 ~fxSetSend.(\ins5,  \s2,  0.9);
 ~fxSetSend.(\ins9,  \s2,  0.0);
 
-~fxSetSend.(\ins1,  \s3,  0.9);
+~fxSetSend.(\ins1,  \s3,  0.5);
 ~fxSetSend.(\ins2,  \s3,  0.0);
 ~fxSetSend.(\ins3,  \s3,  1.0);
 ~fxSetSend.(\ins4,  \s3,  1.0);
@@ -49,11 +49,12 @@
 ~fxSetSend.(\ins9,  \s4,  1.0);
 // ~fxSetSend.(\kk1,  \s3,  0.0);   // \kk1 is from the 2026.07.20 project
 ~fxRoute.(\fxsDistort, \fxsGreyhole,  0.5);
+~fxRoute.(\fxsDistort, \fxsGlitch,  0.7);
 ~fxRoute.(\fxsGreyhole, \fxsGlitch,  0.7);
 ~fxUnroute.(\fxsDistort, \fxsGreyhole,  0.7);
 
 
-~link.tempo = 100/60;
+~link.tempo = 80/60;
 // Greyhole.ar(in, delayTime: 2.0, damp: 0.0, size: 1.0, diff: 0.707, feedback: 0.9, modDepth: 0.1, modFreq: 2.0) ~
 (
 Ndef(\fxsGreyhole).set(
@@ -99,20 +100,20 @@ Ndef(\fxsDistort).map(\drive,  Ndef(\lfo1),  \bbits, Ndef(\bbits_mod));
 ~insSlotsCheck.();
 ~stemStop = ~stemDiskStart.(
     tracks:  [
-      // ~ndefAsChan.(Ndef(\ins1)),  
+      ~ndefAsChan.(Ndef(\ins1)),  
       // ~ndefAsChan.(Ndef(\ins2)),  
       // ~ndefAsChan.(Ndef(\ins3)),  
-      ~ndefAsChan.(Ndef(\ins4)),  
-      ~ndefAsChan.(Ndef(\ins5)),  
+      // ~ndefAsChan.(Ndef(\ins4)),  
+      // ~ndefAsChan.(Ndef(\ins5)),  
     ],    // MixerChannels to record
-    // returns: [
+    returns: [
     //   ~ndefAsChan.(Ndef(\fxsBitcrush)),  
-    //   ~ndefAsChan.(Ndef(\fxsDistort)),  
-    //   ~ndefAsChan.(Ndef(\fxsGreyhole)),  
+      ~ndefAsChan.(Ndef(\fxsDistort)),  
+      ~ndefAsChan.(Ndef(\fxsGreyhole)),  
     //   ~ndefAsChan.(Ndef(\fxsMod)),  
-    //   ~ndefAsChan.(Ndef(\fxsGlitch)),  
-    // ],               // return channels
-    fileBase: "2026.09.17-strudel",                   // filename prefix
+      ~ndefAsChan.(Ndef(\fxsGlitch)),  
+    ],               // return channels
+    fileBase: "2026.12.22-strudel",                   // filename prefix
     dirPath: "~/Music/recordings",     // output directory (auto-created)
     clock: ~link,                      // for beat-synced start (nil = default)
     autoSplit: true,                   // auto-split interleaved WAV into stems via ffmpeg
