@@ -97,7 +97,7 @@
     };
 
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         ~apcBindParam.(dsk.(1), { |x| retFx[\greyhole].set(\delayTime, x.linexp(0.001, 1, 0.1,  5.0)) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\greyhole].set(\damp,      x.linlin(0, 1, 0.0,   1.0)) });
         ~apcBindParam.(dsk.(3), { |x| retFx[\greyhole].set(\size,      x.linlin(0, 1, 0.1,   5.0)) });
@@ -139,7 +139,7 @@
     retFx[\greyhole]    = nil;
     retFx[\setGreyhole] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;
@@ -168,7 +168,7 @@
     };
 
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         ~apcBindParam.(dsk.(1), { |x| retFx[\freeVerb].set(\room, x.linlin(0, 1, 0.0, 1.0)) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\freeVerb].set(\damp, x.linlin(0, 1, 0.0, 1.0)) });
         ~apcBindParam.(dsk.(3), { |x| retFx[\freeVerb].set(\mix,  x.linlin(0, 1, 0.0, 1.0)) });
@@ -191,7 +191,7 @@
     retFx[\freeVerb]    = nil;
     retFx[\setFreeVerb] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;
@@ -216,7 +216,7 @@
     };
 
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         ~apcBindParam.(dsk.(1), { |x| retFx[\combDelay].set(\dt,    x.linlin(0, 1, 0.01, 0.4)) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\combDelay].set(\dec,   x.linlin(0, 1, 0.1,  4.0)) });
         ~apcBindParam.(dsk.(3), { |x| retFx[\combDelay].set(\maxdt, x.linlin(0, 1, 0.01, 0.5)) });
@@ -240,7 +240,7 @@
     retFx[\combDelay]    = nil;
     retFx[\setCombDelay] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;
@@ -265,7 +265,7 @@
     };
 
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         ~apcBindParam.(dsk.(1), { |x| retFx[\chorus].set(\rate,  x.linlin(0, 1, 0.05, 5.0)) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\chorus].set(\depth, x.linlin(0, 1, 0.0, 0.015)) });
         ~apcBindParam.(dsk.(3), { |x| retFx[\chorus].set(\mix,   x.linlin(0, 1, 0.0, 1.0)) });
@@ -288,7 +288,7 @@
     retFx[\chorus]    = nil;
     retFx[\setChorus] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;
@@ -335,7 +335,7 @@
 
     // APC bindings use closures — resolve retFx[\biscuit] at call time (no sync needed)
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         ~apcBindParam.(dsk.(1), { |x| retFx[\biscuit].set(\drive,      x.linlin(0, 1, 0.0,   0.95)) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\biscuit].set(\clock,      x.linlin(0, 1, 250,   30000)) });
         ~apcBindParam.(dsk.(3), { |x| retFx[\biscuit].set(\bits,       x.linlin(0, 1, 8,     1)) });  // 8=transparent → 1=max crush
@@ -381,7 +381,7 @@
     retFx[\biscuit]    = nil;
     retFx[\setBiscuit] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;
@@ -412,7 +412,7 @@
     };
 
     if(ds.notNil and: { ~apcBindParam.notNil }) {
-        var dsk = { |n| ("b0_ds" ++ ds ++ "_k" ++ n).asSymbol };
+        var dsk = { |n| ("b1_ds" ++ ds ++ "_k" ++ n).asSymbol };
         var chunks = [128, 256, 512, 1024, 2048];
         ~apcBindParam.(dsk.(1), { |x| retFx[\spectral].set(\chunk,       chunks[(x.linlin(0, 1, 0, 4).round.asInteger)]) });
         ~apcBindParam.(dsk.(2), { |x| retFx[\spectral].set(\freeze,      x.linlin(0, 1, 0, 1).round.asInteger) });
@@ -443,7 +443,7 @@
     retFx[\spectral]    = nil;
     retFx[\setSpectral] = nil;
     if(ds.notNil and: { ~apcParamBindings.notNil }) {
-        (1..8).do { |n| ~apcParamBindings[("b0_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
+        (1..8).do { |n| ~apcParamBindings[("b1_ds" ++ ds ++ "_k" ++ n).asSymbol] = nil };
     };
     if(page.notNil and: { slot.notNil }) {
         var base = "tosc/fx/" ++ page ++ "/fx" ++ slot;

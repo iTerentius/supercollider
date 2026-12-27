@@ -1,8 +1,8 @@
 /* 2025-10-19 add-on — device knobs CC (per bank) with boot + panic auto-arm */
 /* 2026-03-22 — device sub-bank: Record Arm buttons (note 48, ch 0-7) select
                 sub-bank for the 8 device knobs. Mirrors main bank (note 50, ch 0-7).
-   Key format: b{mainBank-1}_ds{devSubBank}_k{knob1..8}
-   e.g. b0_ds1_k1, b0_ds2_k3, b7_ds8_k8 */
+   Key format: b{mainBank}_ds{devSubBank}_k{knob1..8}
+   e.g. b1_ds1_k1, b1_ds2_k3, b8_ds8_k8 */
 /* single () block, vars at top, no ) in comments */
 
 (
@@ -15,9 +15,9 @@ ensureID.(\apcParamBindings);
 ~apcDevSubBank    = ~apcDevSubBank    ? 1;     /* active device sub-bank 1-8 */
 ~apcDevSubBtnNote = ~apcDevSubBtnNote ? 48;   /* Record Arm: note 48, ch 0-7 */
 
-/* Key: b{mainBank-1}_ds{devSubBank}_k{knob} */
+/* Key: b{mainBank}_ds{devSubBank}_k{knob} */
 ~apcParamKeyForDevice = { |bank, sub, knob|
-    ("b" ++ bank.clip(0,7) ++ "_ds" ++ sub.clip(1,8) ++ "_k" ++ knob.clip(1,8)).asSymbol
+    ("b" ++ bank.clip(1,8) ++ "_ds" ++ sub.clip(1,8) ++ "_k" ++ knob.clip(1,8)).asSymbol
 };
 
 norm7 = { |v| (v.asFloat.clip(0, 127)) / 127.0 };
@@ -71,7 +71,7 @@ norm7 = { |v| (v.asFloat.clip(0, 127)) / 127.0 };
         if((num >= base) and: { num < (base + count) }) {
             idx  = num - base;
             knob = idx + 1;
-            key  = ~apcParamKeyForDevice.(~apcBank - 1, ~apcDevSubBank, knob);
+            key  = ~apcParamKeyForDevice.(~apcBank, ~apcDevSubBank, knob);
             x    = norm7.(val);
             if(~apcApplyParam.notNil) {
                 ~apcApplyParam.(key, x);
@@ -129,5 +129,5 @@ StartUp.remove(~apcDevKnobStartHook);
 ~apcDevKnobStartHook = { ~apcInstallTempoKnob.(); ~apcInstallDevKnobCC.(); ~apcInstallDevSubBankButtons.() };
 StartUp.add(~apcDevKnobStartHook);
 
-("[dev knob key sample] " ++ ~apcParamKeyForDevice.(0, 2, 3)).postln;
+("[dev knob key sample] " ++ ~apcParamKeyForDevice.(1, 2, 3)).postln;
 )

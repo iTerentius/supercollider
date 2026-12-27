@@ -381,16 +381,20 @@ ensureArray.(\apcBankBtnChans, (0..7).asArray);
 
 /* ---------- bank buttons and faders ---------- */
 ~apcParamKeyFor = { |bank, strip|
-    var b, s; b = bank.clip(0, 7); s = strip.clip(1, 8);
+    var b, s; b = bank.clip(1, 8); s = strip.clip(1, 8);
     ("b" ++ b ++ "_s" ++ s ++ "_f").asSymbol
 };
 
 ~apcParamKeyForKnob = { |bank, strip, row|
-    var b, s, r; b = bank.clip(0, 7); s = strip.clip(1, 8); r = row.clip(1, 3);
+    var b, s, r; b = bank.clip(1, 8); s = strip.clip(1, 8); r = row.clip(1, 3);
     ("b" ++ b ++ "_s" ++ s ++ "_r" ++ r).asSymbol
 };
 
+// Keys use the bank button's number: \b1_... = bank 1, up to \b8_...
 ~apcBindParam = { |key, func, desc=nil|
+    if(key.asString.beginsWith("b0_")) {
+        ("[apcBindParam] % will never fire: banks are 1-8 now, use b1_ for bank 1".format(key)).warn;
+    };
     ~apcParamBindings[key] = func;
     if(desc.notNil) { ~apcParamDesc[key] = desc.asString };
     ["[apcBindParam] bound", key].postln;
@@ -511,7 +515,7 @@ ensureArray.(\apcBankBtnChans, (0..7).asArray);
         } {
             if(num == stripCC and: { chan >= 0 } and: { chan <= 7 }) {
                 stripIdx = chan + 1;
-                key = ~apcParamKeyFor.(~apcBank - 1, stripIdx);
+                key = ~apcParamKeyFor.(~apcBank, stripIdx);
                 x = ~apcNorm7.(val);
                 ~apcApplyParam.(key, x);
             };
@@ -530,7 +534,7 @@ ensureArray.(\apcBankBtnChans, (0..7).asArray);
         if((num >= base) and: { num < (base + count) }) {
             idx = num - base;         // 0..7
             stripIdx = idx + 1;       // 1..8
-            key = ~apcParamKeyForKnob.(~apcBank - 1, stripIdx, ~apcKnobRow);
+            key = ~apcParamKeyForKnob.(~apcBank, stripIdx, ~apcKnobRow);
             x = ~apcNorm7.(val);
             ["[KNOB CC]", "cc", num, "strip", stripIdx, "row", ~apcKnobRow, "bank", ~apcBank, "x", x.round(0.001)].postln;
             ~apcApplyParam.(key, x);

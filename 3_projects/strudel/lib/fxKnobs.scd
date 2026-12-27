@@ -1,6 +1,6 @@
 // fxKnobs.scd — APC40 device knobs for this project's fx returns.
 // Record Arm button N selects page N; the 8 device knobs then control that fx
-// (while the APC is on main bank 1, i.e. keys b0_dsN_k1..k8).
+// (while the APC is on main bank 1, i.e. keys b1_dsN_k1..k8).
 //
 // To add an fx: add one [\fxName, [knob, knob, ...]] entry. Its position in the
 // list is its page (max 8). Each knob is [\control, min, max, warp, step];
@@ -36,7 +36,7 @@
             entry[1].do { |k, j|
                 var ctl = k[0];
                 var spec = ControlSpec(k[1], k[2], k[3] ? \lin, k[4] ? 0);
-                var key = ("b0_ds" ++ (i + 1) ++ "_k" ++ (j + 1)).asSymbol;
+                var key = ("b1_ds" ++ (i + 1) ++ "_k" ++ (j + 1)).asSymbol;
                 ~apcBindParam.(key, { |x| Ndef(fx).set(ctl, spec.map(x)) }, fx ++ " " ++ ctl);
             };
         };

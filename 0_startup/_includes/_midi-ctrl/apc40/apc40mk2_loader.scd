@@ -9,15 +9,15 @@
 // ~apcAssignPad.(33, \hat2);
 //
 // // bind faders
-// ~apcBindParam.(\b0_s1_f, { |x| ~t1.level_(x) });
-// ~apcBindParam.(\b0_s2_f, { |x| ~t2.level_(x) });
+// ~apcBindParam.(\b1_s1_f, { |x| ~t1.level_(x) });
+// ~apcBindParam.(\b1_s2_f, { |x| ~t2.level_(x) });
 // ~apcBindParam.(\master_f, { |x| ~m1.level_(x) });
 // /* 2025-10-19 — examples */
 // /* volume faders already use \bN_sM_f and \master_f from earlier */
 //
-// ~apcBindParam.(\b0_s1_r1, { |x| ~t1.pan_(x.linlin(0,1,-1,1)) });     // Pan row: strip 1 pan
-// ~apcBindParam.(\b1_s1_r2, { |x| ("b1_s1_r2:" ++ x).postln});                  // Sends row: send A
-// ~apcBindParam.(\b0_s1_r3, { |x| ("b0_s1_r3:" ++ x).postln});            // User row: your custom
+// ~apcBindParam.(\b1_s1_r1, { |x| ~t1.pan_(x.linlin(0,1,-1,1)) });     // Pan row: strip 1 pan
+// ~apcBindParam.(\b2_s1_r2, { |x| ("b2_s1_r2:" ++ x).postln});                  // Sends row: send A
+// ~apcBindParam.(\b1_s1_r3, { |x| ("b1_s1_r3:" ++ x).postln});            // User row: your custom
 //
-// ~apcBindParam.(\b0_d1, { |x| ("b0_d1:" ++ x).postln});            // User row: your custom
-// ~apcBindParam.(\b1_d2, { |x| ("b1_d2:" ++ x).postln});            // User row: your custom
+// ~apcBindParam.(\b1_d1, { |x| ("b1_d1:" ++ x).postln});            // User row: your custom
+// ~apcBindParam.(\b2_d2, { |x| ("b2_d2:" ++ x).postln});            // User row: your custom

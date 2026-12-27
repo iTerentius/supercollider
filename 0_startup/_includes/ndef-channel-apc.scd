@@ -7,8 +7,8 @@
 //
 // Globals: ~apcNdefChanBind
 // Layout mirrors mixer-channel-16s.scd's APC scheme:
-//   Bank 0: ins1-8 (fader + pan row1 + HPF row2 + LPF row3)
-//   Bank 1: ins9-12, fxsVerb, fxsDelay (no pan on returns)
+//   Bank 1: ins1-8 (fader + pan row1 + HPF row2 + LPF row3)
+//   Bank 2: ins9-12, fxsVerb, fxsDelay (no pan on returns)
 (
 ~apcNdefChanBind = { |bank, strip, name, pan = true|
     var b = "b" ++ bank ++ "_s" ++ strip;
@@ -25,19 +25,19 @@ if(~apcBindParam.notNil) {
 
     ~apcBindParam.(\master_f, { |x| Ndef(\master).set(\amp, x.linlin(0, 1, 0, 4.0)) });
 
-    // Bank 0: ins1-8
-    ~apcNdefChanBind.(0, 1, \ins1);  ~apcNdefChanBind.(0, 2, \ins2);
-    ~apcNdefChanBind.(0, 3, \ins3);  ~apcNdefChanBind.(0, 4, \ins4);
-    ~apcNdefChanBind.(0, 5, \ins5);  ~apcNdefChanBind.(0, 6, \ins6);
-    ~apcNdefChanBind.(0, 7, \ins7);  ~apcNdefChanBind.(0, 8, \ins8);
+    // Bank 1: ins1-8
+    ~apcNdefChanBind.(1, 1, \ins1);  ~apcNdefChanBind.(1, 2, \ins2);
+    ~apcNdefChanBind.(1, 3, \ins3);  ~apcNdefChanBind.(1, 4, \ins4);
+    ~apcNdefChanBind.(1, 5, \ins5);  ~apcNdefChanBind.(1, 6, \ins6);
+    ~apcNdefChanBind.(1, 7, \ins7);  ~apcNdefChanBind.(1, 8, \ins8);
 
-    // Bank 1: ins9-12, returns (no pan)
-    ~apcNdefChanBind.(1, 1, \ins9);   ~apcNdefChanBind.(1, 2, \ins10);
-    ~apcNdefChanBind.(1, 3, \ins11);  ~apcNdefChanBind.(1, 4, \ins12);
-    ~apcNdefChanBind.(1, 5, \fxsVerb,  false);
-    ~apcNdefChanBind.(1, 6, \fxsDelay, false);
+    // Bank 2: ins9-12, returns (no pan)
+    ~apcNdefChanBind.(2, 1, \ins9);   ~apcNdefChanBind.(2, 2, \ins10);
+    ~apcNdefChanBind.(2, 3, \ins11);  ~apcNdefChanBind.(2, 4, \ins12);
+    ~apcNdefChanBind.(2, 5, \fxsVerb,  false);
+    ~apcNdefChanBind.(2, 6, \fxsDelay, false);
 
-    "APC40 mkII bindings complete (Ndef channels, banks 0-1).".postln;
+    "APC40 mkII bindings complete (Ndef channels, banks 1-2).".postln;
 } {
     "APC40 mkII not detected, skipping Ndef channel bindings.".postln;
 };

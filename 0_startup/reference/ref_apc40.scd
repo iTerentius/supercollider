@@ -46,27 +46,27 @@
 
 // --- Bank switching (8 banks) ---
 // Bank buttons (note 50 on channels 0-7) select current bank
-// ~apcBank holds current bank (0-7)
+// ~apcBank holds current bank (1-8)
 // All fader/knob bindings are bank-relative
 
 // --- Fader bindings ---
-// Keys: \b<bank>_s<strip>_f  (bank 0-7, strip 1-8)
+// Keys: \b<bank>_s<strip>_f  (bank 1-8 = bank button number, strip 1-8)
 // Master fader: \master_f
 // Callback receives normalized 0.0-1.0:
-~apcBindParam.(\b0_s1_f, { |x| ~t1.level_(x) });
-~apcBindParam.(\b0_s2_f, { |x| ~t2.level_(x) });
+~apcBindParam.(\b1_s1_f, { |x| ~t1.level_(x) });
+~apcBindParam.(\b1_s2_f, { |x| ~t2.level_(x) });
 ~apcBindParam.(\master_f, { |x| ~m1.level_(x * 4) });
 
 // --- Knob bindings (top row, 3 virtual rows) ---
 // Keys: \b<bank>_s<strip>_r<row>  (row 1=Pan, 2=Sends, 3=User)
 // Select row via hardware buttons: Pan=87, Sends=88, User=89
 // ~apcKnobRow holds current row (1-3)
-~apcBindParam.(\b0_s1_r1, { |x| ~t1.pan_(x.linlin(0, 1, -1, 1)) });
-~apcBindParam.(\b0_s1_r2, { |x| ~ensurePostSend.(~t1, ~r1, x) });
+~apcBindParam.(\b1_s1_r1, { |x| ~t1.pan_(x.linlin(0, 1, -1, 1)) });
+~apcBindParam.(\b1_s1_r2, { |x| ~ensurePostSend.(~t1, ~r1, x) });
 
 // --- Device knobs (CC 16-23) ---
 // Keys: \b<bank>_d<1-8>
-~apcBindParam.(\b0_d1, { |x| ~r1_fx.set(\room, x) });
+~apcBindParam.(\b1_d1, { |x| ~r1_fx.set(\room, x) });
 
 // --- Stateful FX send toggle (single pad, color reflects active state) ---
 // Use a Tdef so ~apcToggleObj can track isPlaying for LED color.

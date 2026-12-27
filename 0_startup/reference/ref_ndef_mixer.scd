@@ -416,7 +416,7 @@ Ndef(\ins1)[0] = { |amp = 1| Ndef.ar(\kit, 2) * amp };   // .ar(), not bare Ndef
 //     fader   -> Ndef(name).set(\amp, x)
 //     row 1   -> Ndef(name).set(\pan, x.linlin(0, 1, -1, 1))     (if pan)
 //     row 2/3 -> Ndef(name).set(\hpfreq, ...) / .set(\lpfreq, ...)
-//   Bank 0 = ins1-8, bank 1 = ins9-12 + fxsVerb/fxsDelay (pan: false).
+//   Bank 1 = ins1-8, bank 2 = ins9-12 + fxsVerb/fxsDelay (pan: false).
 //   Master fader -> Ndef(\master).set(\amp, x.linlin(0, 1, 0, 4.0)).
 //
 //   Do NOT use NodeProxy's .vol/.vol_ for this — that controls the gain of
