@@ -38,6 +38,8 @@ $: record(0)                                          // stops; edit the line ab
 
 - `Folder/*` loads each subfolder as its own sound; `Folder` loads that one folder.
 - `record(1)` records `~recDefault` (set in `boot.scd`). Stems go to `~/Music/recordings`.
+- Each recorded `ins` with notes also gets a `.mid` file, one track per sound. Written notes keep
+  their pitch; samples without a note become 36 + sample number. Keep the tempo fixed during a take.
 - Stopping Strudel doesn't stop a recording. Use `record(0)`, or `~stemStopNow.()` in SC.
 
 `ndef-mix.scd` is now an optional scratch file.

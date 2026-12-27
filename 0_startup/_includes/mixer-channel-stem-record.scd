@@ -24,13 +24,14 @@
 //                    \pitch (0–127)
 //                    \dur   (ticks, note-on to note-off)
 //                    \vel   (1–127)
-//                  Events must be pre-sorted by \tick within each inner array.
+//                  Any order; notes may overlap.
 //   bpm          : tempo to embed in MIDI tempo track
 //   ppq          : ticks per quarter note (default 96)
+//   trackNames   : optional Array of names, one per track
 //
 // Returns true on success, false on failure (logs error to post window).
 
-~stemMidiWrite = { |path, tracksEvents, bpm=120, ppq=96|
+~stemMidiWrite = { |path, tracksEvents, bpm=120, ppq=96, trackNames|
     var microspb, mkTrackBytes, tempoBytes, allTrackBytes, numTracks, f, ok;
 
     microspb = (60000000.0 / bpm).asInteger;
@@ -38,7 +39,7 @@
     // Build one track's bytes as Array.
     // Note on immediately, note off after dur ticks (running events aren't sorted back here —
     // for pattern-based capture events per voice rarely overlap, so this is fine).
-    mkTrackBytes = { |events|
+    mkTrackBytes = { |events, name|
         var b = List.new;
         var lastTick = 0;
 
@@ -55,17 +56,35 @@
             chunks.do { |byte| b.add(byte.bitAnd(0xFF)) };
         };
 
-        events.do { |ev|
-            var delta = (ev[\tick] - lastTick).max(0);
-            lastTick = ev[\tick];
-            vl.(delta);
-            b.add(0x90);                           // note on, channel 0
-            b.add(ev[\pitch].clip(0, 127));
-            b.add(ev[\vel].clip(1, 127));
-            vl.(ev[\dur].max(1));
-            b.add(0x80);                           // note off, channel 0
-            b.add(ev[\pitch].clip(0, 127));
-            b.add(0);
+        // Every note becomes two messages with absolute times, sorted, so note
+        // lengths never shift later notes and notes can overlap. At the same tick
+        // an off goes before an on. A repeated pitch ends the previous one.
+        var msgs = List.new, sounding = Dictionary.new;
+        events.copy.sort { |x, y| x[\tick] <= y[\tick] }.do { |ev|
+            var pitch = ev[\pitch].clip(0, 127).asInteger;
+            var prev = sounding[pitch], off;
+            if(prev.notNil and: { prev[0] > ev[\tick] }) { prev[0] = ev[\tick] };
+            off = [ev[\tick] + ev[\dur].max(1), 0, 0x80, pitch, 0];
+            // two hits of one pitch at the same tick: keep the first
+            if(prev.isNil or: { prev[5] != ev[\tick] }) {
+                sounding[pitch] = off.add(ev[\tick]);
+                msgs.add([ev[\tick], 1, 0x90, pitch, ev[\vel].clip(1, 127).asInteger]);
+                msgs.add(sounding[pitch]);
+            } {
+                prev[0] = prev[0].max(off[0]);
+            };
+        };
+        if(name.notNil) {
+            var str = name.asString.keep(127);
+            b.addAll([0, 0xFF, 0x03, str.size]);
+            str.do { |ch| b.add(ch.ascii.bitAnd(0x7F)) };
+        };
+        msgs.asArray.sort { |x, y|
+            if(x[0] == y[0]) { x[1] <= y[1] } { x[0] < y[0] }
+        }.do { |m|
+            vl.(m[0] - lastTick);
+            lastTick = m[0];
+            b.addAll(m[2..4]);
         };
         // end-of-track meta event
         b.add(0); b.add(0xFF); b.add(0x2F); b.add(0x00);
@@ -82,7 +101,7 @@
         0, 0xFF, 0x2F, 0x00                     // end-of-track
     ];
 
-    allTrackBytes = [tempoBytes] ++ tracksEvents.collect { |evs| mkTrackBytes.(evs) };
+    allTrackBytes = [tempoBytes] ++ tracksEvents.collect { |evs, i| mkTrackBytes.(evs, trackNames !? { trackNames[i] }) };
     numTracks = allTrackBytes.size;
 
     ok = try {
@@ -136,7 +155,7 @@
     var names, sidecarPath, stemsDir, midiDir, ffmpegPath, ccLogPath;
     var sanitize, writeSidecar, doSplit, mkDirIfNeeded, findBin, debug, makeFinalize, finalize, didFinalize;
     // MIDI capture state
-    var midiLog, midiStartBeat, bpmAtStart, ppqn, midiActive, midiCbOrig, midiCbCount;
+    var midiLog, midiStartBeat, midiEndTick, bpmAtStart, ppqn, midiActive, midiCbOrig, midiCbCount;
     var midiPath, begin;
 
     debug = true;
@@ -309,6 +328,8 @@
         finalize = {
             if(didFinalize) { "[finalize] already ran, skipping".postln; ^nil };
             didFinalize = true;
+            // notes sent ahead of time for after the stop are left out below
+            if(captureMidi) { midiEndTick = ((c.beats - midiStartBeat) * ppqn).round.asInteger };
             Routine({
                 ("[finalize] stopping writer").postln;
                 if(synth.notNil) { synth.free };
@@ -375,7 +396,19 @@
                         midiLog.keys.asArray.sort.do { |busIdx|
                             var vName = busToName[busIdx] ?? { "track_" ++ busIdx };
                             var vPath = midiDir +/+ (baseName ++ "_" ++ sanitize.(vName) ++ ".mid");
-                            ~stemMidiWrite.(vPath, [midiLog[busIdx].asArray], bpmAtStart, ppqn);
+                            // one MIDI track per sound (Strudel), or one for the voice
+                            var bySound = Dictionary.new, sounds;
+                            midiLog[busIdx].do { |ev|
+                                var key = (ev[\sound] ? vName).asSymbol;
+                                if(ev[\tick] < midiEndTick) {
+                                    ev[\dur] = ev[\dur].min(midiEndTick - ev[\tick]);
+                                    bySound[key] = bySound[key].add(ev);
+                                };
+                            };
+                            sounds = bySound.keys.asArray.sort;
+                            if(sounds.notEmpty) {
+                                ~stemMidiWrite.(vPath, sounds.collect { |k| bySound[k] }, bpmAtStart, ppqn, sounds);
+                            };
                         };
                     } {
                         "[stemRec] MIDI capture: no events recorded.".postln;
@@ -461,7 +494,8 @@
         if(captureMidi) {
             // midiLog: Dictionary busIndex -> List of events (one entry per active voice/channel)
             midiLog = Dictionary.new;
-            midiStartBeat = c.beats;
+            // the beat where the audio file starts
+            midiStartBeat = c.beats + ((startLatency ? 0) * c.tempo);
             midiActive = true;
             midiCbCount = 0;
             midiCbOrig = Event.parentEvents[\default][\callback];
@@ -488,20 +522,27 @@
                         outIdx = if(outIdxRaw.isKindOf(Number)) { outIdxRaw.asInteger } { -1 };
                         track = midiLog[outIdx];
                         if(track.isNil) { track = List.new; midiLog[outIdx] = track };
-                        startBeats = c.beats - midiStartBeat;
+                        // \onset: the exact beat it sounds (Strudel sends notes ahead of time)
+                        startBeats = (ev[\onset] ?? { c.beats + ((startLatency ? 0) * c.tempo) }) - midiStartBeat;
                         durBeats = (ev[\dur] ? 1).asFloat;
                         freqs = freq.asArray;
                         amps = ev[\amp].asArray;
                         freqs.do { |f, i|
-                            if(f.isKindOf(Number)) {
+                            if(f.isKindOf(Number) and: { startBeats > -0.02 }) {
                                 var mn = f.cpsmidi.round.asInteger.clip(0, 127);
                                 var vel = (amps.wrapAt(i).asFloat * 127).clip(1, 127).round.asInteger;
-                                var tick = (startBeats * ppqn).round.asInteger;
+                                var tick = (startBeats * ppqn).round.asInteger.max(0);
                                 var durTick = (durBeats * ppqn).round.asInteger.max(1);
-                                track.add((tick: tick, pitch: mn, vel: vel, dur: durTick));
+                                track.add((tick: tick, pitch: mn, vel: vel, dur: durTick, sound: ev[\sound]));
                             };
                         };
                     };
+                };
+            };
+            // Strudel notes that arrived before this but sound after the start
+            ~strudelMidiRecent.do { |ev|
+                if(ev[\onset] >= (midiStartBeat - 0.02)) {
+                    Event.parentEvents[\default][\callback].value(ev);
                 };
             };
             "[stemRec] MIDI capture active.".postln;

@@ -246,18 +246,13 @@ fork {
     // get real per-voice MIDI alongside the audio stems, no pattern changes
     // needed - added 2026-09-17.
     //
-    // Real pitch (~freq, or a numeric ~note - see the note->MIDI fix in the
-    // forked nvim-strudel) is used when present. Otherwise - a plain
-    // unpitched sample hit, e.g. s("bd sd hh") with no .note()/.freq() at
-    // all - falls back to a note derived from the sample-name symbol itself
-    // (~s), so different sounds still land as consistently separated notes
-    // in the captured MIDI, purely for this side-channel: it's computed only
-    // for the synthetic event below, never touches dirtEvent or ~freq, so
-    // actual playback pitch is completely unaffected either way. Same
-    // sample name always hashes to the same note within a session - a
-    // de-facto auto drum map, not meant to be musically meaningful, just
-    // consistently distinguishable per sound. Spread across ~4 octaves
-    // (36-83) to stay in a practical range.
+    // Pitch: ~stemNote / ~stemVel are the note and gain as written in the pattern,
+    // sent by the forked nvim-strudel. A sample without a note becomes 36 + its
+    // number, so n("0 1 2").s("Hats") gives three different drum notes. (~note
+    // and ~freq can't tell: SuperDirt fills both with a default of 36.) Each
+    // sound gets its own track in the .mid file. Playback is unaffected.
+    // Events are timed by when they sound, not when they arrive, and the last
+    // few are kept so a recording also gets notes that arrived just before it.
     // The module callback runs under Environment:use with the EVENT ITSELF
     // swapped in as currentEnvironment (that's how ~instrument/~s/etc above
     // correctly read event data) - so any ~name that ISN'T an actual event
@@ -276,25 +271,30 @@ fork {
     {
     var midiVoiceNames = ~strudelVoiceNames;
     var midiClock = ~link ?? { TempoClock.default };
+    var recent = List.new;
+    ~strudelMidiRecent = recent;
     ~dirt.addModule('strudel_midi_capture', { |dirtEvent|
-        var cb = Event.parentEvents[\default][\callback];
-        if(cb.notNil) {
-            var freqVal = if(~freq.notNil) {
-                ~freq
+        var own = dirtEvent.event;   // sent keys only: ~note would find defaults
+        var voiceName = midiVoiceNames[~orbit.asInteger];
+        var midi = own[\stemNote] ?? {
+            if(~buffer.notNil) {
+                36 + (~n ? 0).asInteger.max(0)
             } {
-                if(~note.notNil and: { ~note.isKindOf(Number) }) {
-                    ~note.midicps
-                } {
-                    if(~s.notNil) { (36 + (~s.asSymbol.hash.abs % 48)).midicps } { nil }
-                }
-            };
-            if(freqVal.notNil) {
-                var voiceName = midiVoiceNames[~orbit.asInteger];
-                var outBus = if(voiceName.notNil) { Ndef(voiceName).index } { -1 };
-                var beatsPerSec = midiClock.tempo;
-                var durBeats = (~sustain ? 1) * beatsPerSec;
-                cb.value((type: nil, out: outBus, freq: freqVal, amp: (~gain ? ~amp ? 0.8), dur: durBeats));
-            };
+                (~freq ? 65.41).cpsmidi
+            }
+        };
+        if(voiceName.notNil and: { midi.isNumber }) {
+            var now = midiClock.beats;
+            var ev = (
+                type: nil, out: Ndef(voiceName).index, sound: ~s,
+                freq: midi.midicps, amp: own[\stemVel] ? 0.8,
+                onset: now + (~latency * midiClock.tempo),
+                dur: (~sustain ? 1) * midiClock.tempo
+            );
+            var cb = Event.parentEvents[\default][\callback];
+            while { recent.notEmpty and: { recent[0][\onset] < (now - 1) } } { recent.removeAt(0) };
+            recent.add(ev);
+            cb !? { cb.value(ev) };
         };
     }, { true });
     }.value;
