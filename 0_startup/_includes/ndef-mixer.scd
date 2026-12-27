@@ -26,6 +26,24 @@
     })
 };
 
+// dry mix of all tracks. Each track gets its own dry level, <track>_dry (default 1).
+// Sends tap the track itself, so turning this down leaves the sends at full level.
+~fxDryBuild = {
+    var tracks = ~fxState[\tracks].copy;
+    Ndef(\dry_mix).source = { |amp = 1|
+        var items = tracks.collect({ |tr|
+            Ndef.ar(tr, 2) * (tr.asString ++ "_dry").asSymbol.kr(1, 0.02)
+        });
+        (if(items.isEmpty, { Silent.ar(2) }, { Mix(items) })) * amp
+    };
+};
+
+// how much of a track is heard dry: 0 = only through its sends, 1 = normal
+~fxSetDry = { |trackSym, amt|
+    Ndef(\dry_mix).set((trackSym.asString ++ "_dry").asSymbol, amt);
+    amt
+};
+
 // init or rebuild everything visible right now
 ~fxInit = {
     var insPrefix, fxPrefix, sends, master, out;
@@ -80,12 +98,7 @@
     // dry mix from instruments
     if(Ndef.all[\dry_mix].isNil) { Ndef(\dry_mix) };
     Ndef(\dry_mix).fadeTime = 0.02;
-    Ndef(\dry_mix).source = { |amp = 1|
-        var items, mix;
-        items = ~fxState[\tracks].collect({ |tr| Ndef.ar(tr, 2) });
-        mix = if(items.isEmpty, { Silent.ar(2) }, { Mix(items) });
-        mix * amp
-    };
+    ~fxDryBuild.();
 
     // buses and master
     if(Ndef.all[\dry_bus].isNil) { Ndef(\dry_bus) };
@@ -125,10 +138,7 @@
 
     if(isNewTrack) {
         ~fxState[\tracks] = tracks.add(trackSym);
-        Ndef(\dry_mix).source = { |amp = 1|
-            var items = ~fxState[\tracks].collect({ |tr| Ndef.ar(tr, 2) });
-            (if(items.isEmpty, { Silent.ar(2) }, { Mix(items) })) * amp
-        };
+        ~fxDryBuild.();
 
         sends.do { |s|
             var tnm = ~fxTapName.(trackSym, s);
