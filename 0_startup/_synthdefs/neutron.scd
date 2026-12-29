@@ -106,7 +106,7 @@ SynthDef(\neutron, {
 
     // ── OSC 1 ────────────────────────────────────────────────────────────────
     var osc1Freq = freq * (2 ** osc1Oct)
-        * (cvOsc1 / 12 + 1)
+        * (2 ** (cvOsc1 / 12))
         * (lfoToOsc1 * lfo * 0.05 + 1);
     var pw1  = (osc1PW + (lfoToPW1 * lfo * 0.4) + cvPW1).clip(0.01, 0.99);
     var osc1 = XFade2.ar(
@@ -119,9 +119,9 @@ SynthDef(\neutron, {
     // ── OSC 2 ────────────────────────────────────────────────────────────────
     var osc2Freq = (freq * osc2Track
         * (2 ** osc2Oct)
-        * (osc2Semitones / 12 + 1)
-        * (osc2Fine / 1200 + 1)
-        * (cvOsc2 / 12 + 1)
+        * (2 ** (osc2Semitones / 12))
+        * (2 ** (osc2Fine / 1200))
+        * (2 ** (cvOsc2 / 12))
         * (lfoToOsc2 * lfo * 0.05 + 1)).max(0.5);
     var pw2     = (osc2PW + (lfoToPW2 * lfo * 0.4) + cvPW2).clip(0.01, 0.99);
     var osc2Saw = SelectX.ar(sync, [

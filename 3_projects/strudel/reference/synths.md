@@ -272,7 +272,7 @@ $: note("c2 g1").s("neutron").osc1Blend(1).lfoRate(.4).lfoToPW1(.8).filterCutoff
 | `osc2PW` | 0.01 to 0.99 | 0.5 | |
 | `osc1Oct` | -3 to 3 | 0 | octaves, whole numbers |
 | `osc2Oct` | -3 to 3 | 0 | |
-| `osc2Semitones` | -11 to 12 | 0 | only 0 and 12 are in tune, see below |
+| `osc2Semitones` | -24 to 24 | 0 | semitones; 7 = fifth |
 | `osc2Fine` | -100 to 100 | 0 | cents; 5 to 10 = fat |
 | `sync` | 0 or 1 | 0 | hard sync, saw part of osc 2 only. Blends |
 | `osc2Track` | 0 or 1 | 1 | leave at 1; 0 drops osc 2 to a slow click |
@@ -304,15 +304,12 @@ $: note("c2 g1").s("neutron").osc1Blend(1).lfoRate(.4).lfoToPW1(.8).filterCutoff
 | `delMix` | 0 to 1 | 0 | delay; repeats stop with the note, so add `.release()` |
 | `delTime` | 0.001 to 2 | 0.25 | seconds |
 | `delFB` | 0 to 0.95 | 0.3 | feedback |
-| `cvOsc1` | -11 to 12 | 0 | extra pitch, same tuning caveat |
-| `cvOsc2` | -11 to 12 | 0 | extra pitch, same tuning caveat |
+| `cvOsc1` | -24 to 24 | 0 | extra semitones |
+| `cvOsc2` | -24 to 24 | 0 | extra semitones |
 | `cvFilt` | -48 to 48 | 0 | extra cutoff, in **semitones** |
 | `cvPW1` | -0.5 to 0.5 | 0 | added to the pulse width |
 | `cvPW2` | -0.5 to 0.5 | 0 | |
 | `cvAmp` | 0 to 1 | 1 | extra volume |
-
-**Tuning.** `osc2Semitones`, `cvOsc1` and `cvOsc2` go up in equal steps of Hz, so intervals between 0 and 12
-come out sharp (7 is almost a semitone sharp of a fifth). For a true fifth use 5.98, for a fourth 4.02.
 
 ## thickPad
 
