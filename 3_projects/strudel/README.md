@@ -112,6 +112,8 @@ $: scfn('distToVerb', "<0 0.7>")                          // same route, as a fu
 
 Add your own function in SC: `~strudelFns[\name] = { |v| ... };`
 
+**[reference/effects.md](reference/effects.md)** lists every effect control with ranges, modes and starting values.
+
 Effect controls also work as functions: `fxsDistort.bbits("<8 4>")` is the same as
 `nd('fxsDistort', 'bbits', "<8 4>")`.
 
@@ -121,21 +123,13 @@ Effect controls also work as functions: `fxsDistort.bbits("<8 4>")` is the same 
 $: note("c3 g3").s("moogLead").filterCutoff("<800 3000>").filterRes(.5).amp(.4)
 ```
 
-Always give a `note`. The controls are registered in `prelude.strudel`. Shared names:
+**[reference/synths.md](reference/synths.md)** lists every synth's controls with ranges, starting values, modes
+and an example. The controls are registered in `prelude.strudel`.
 
-| Control | Meaning |
-|---|---|
-| `ampAttack ampDecay ampSustain ampRelease` | volume envelope |
-| `filterAttack filterDecay filterSustain filterRelease` | filter envelope |
-| `filterCutoff filterRes` | the synth's own filter: Hz, and about 0-1 |
-| `filterEnvAmt` | envelope to filter in **Hz** (moogLead, prophetLead, junoChord, ms20Bass) |
-| `envMod` | the same as a **0-1** amount (acidBass, sh101Lead, modelD, neutron) |
-| `osc1Level osc2Level osc3Level subLevel noiseLevel` | oscillator mix |
-| `osc2Detune` | semitones (moogLead, ms20Bass, modelD), but Hz in prophetLead |
-| `osc2Semitones` | semitones (prophetLead, neutron) |
-
-`.lpf()`, `.attack()`, `.release()` etc. are Strudel's own filter and envelope, added after the synth.
-Full lists: `ref_model_d.scd` and `ref_neutron.scd` in `0_startup/reference/`, or the SynthDef itself.
+- Always give a `note`.
+- For a tail use `.release(.5)`. `ampRelease` only works on `fm3 st_fm3 kik808 sn808 hh808`.
+- `.lpf()`, `.attack()`, `.release()` etc. are Strudel's own, added after the synth. `.filterCutoff()`,
+  `.ampAttack()` etc. are inside it.
 
 ## Add an effect
 

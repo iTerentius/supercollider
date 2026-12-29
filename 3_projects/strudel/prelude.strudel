@@ -18,8 +18,9 @@ globalThis.arange = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
 globalThis.registerControls = (...names) => names.forEach(n => { globalThis[n] = registerControl(n)[n]; });
 
 // Controls of the custom SynthDefs (0_startup/_synthdefs), so they work as
-// methods: note("c3").s("moogLead").filterCutoff(800).ampRelease(.3)
+// methods: note("c3").s("moogLead").filterCutoff(800).ampDecay(.3)
 // Built into Strudel already: amp pan curve detune drive slide.
+// Ranges and modes: reference/synths.md and reference/effects.md.
 // After adding a control to a SynthDef, add its name here.
 [
   // shared by several synths
