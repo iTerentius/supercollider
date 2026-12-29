@@ -36,16 +36,16 @@ SynthDef(\neutron, {
     osc2Blend = 0.0,    // 0 = saw, 0.5 = pulse, 1 = tri
     osc2PW    = 0.5,
     osc2Oct   = 0,
-    osc2Semi  = 0.0,    // coarse detune in semitones
+    osc2Semitones  = 0.0,    // coarse detune in semitones
     osc2Fine  = 0.0,    // fine detune in cents
     osc2Track = 1,      // 1 = tracks keyboard, 0 = free-running
     sync      = 0,      // hard sync OSC2 → OSC1 (0/1)
 
     // ── OSCILLATOR MIXER ─────────────────────────────────────────────────────
-    osc1Lvl  = 0.7,
-    osc2Lvl  = 0.7,
-    subLvl   = 0.0,     // square wave, -1 oct from OSC1
-    noiseLvl = 0.0,
+    osc1Level  = 0.7,
+    osc2Level  = 0.7,
+    subLevel   = 0.0,     // square wave, -1 oct from OSC1
+    noiseLevel = 0.0,
 
     // ── LFO (audio-rate capable up to ~10kHz) ────────────────────────────────
     lfoRate   = 1.0,
@@ -57,17 +57,17 @@ SynthDef(\neutron, {
     lfoToFilt = 0.0,    // ±1 → ±24 semitones of cutoff
 
     // ── FILTER (2-pole SVF, self-oscillating) ────────────────────────────────
-    cutoff     = 2000,
-    res        = 0.2,   // 0..1; self-oscillates approaching 1
+    filterCutoff     = 2000,
+    filterRes        = 0.2,   // 0..1; self-oscillates approaching 1
     filterMode = 0,     // 0=LP 1=BP 2=HP (fractional crossfade works)
     keyTrack   = 0.0,   // 0..1 keyboard tracking
-    env1Amt    = 0.5,   // ENV1 depth, signed -1..1
+    envMod    = 0.5,   // ENV1 depth, signed -1..1
 
     // ── ENV 1 (filter) ───────────────────────────────────────────────────────
-    atk1 = 0.01, dcy1 = 0.3, sus1 = 0.5, rel1 = 0.3,
+    filterAttack = 0.01, filterDecay = 0.3, filterSustain = 0.5, filterRelease = 0.3,
 
     // ── ENV 2 (amp/VCA) ──────────────────────────────────────────────────────
-    atk2 = 0.01, dcy2 = 0.1, sus2 = 0.9, rel2 = 0.3,
+    ampAttack = 0.01, ampDecay = 0.1, ampSustain = 0.9, ampRelease = 0.3,
 
     // ── OVERDRIVE ────────────────────────────────────────────────────────────
     drive      = 0.0,   // 0..1
@@ -119,7 +119,7 @@ SynthDef(\neutron, {
     // ── OSC 2 ────────────────────────────────────────────────────────────────
     var osc2Freq = (freq * osc2Track
         * (2 ** osc2Oct)
-        * (osc2Semi / 12 + 1)
+        * (osc2Semitones / 12 + 1)
         * (osc2Fine / 1200 + 1)
         * (cvOsc2 / 12 + 1)
         * (lfoToOsc2 * lfo * 0.05 + 1)).max(0.5);
@@ -135,14 +135,14 @@ SynthDef(\neutron, {
 
     // ── OSCILLATOR MIXER ─────────────────────────────────────────────────────
     var mixSig = (
-        (osc1 * osc1Lvl) +
-        (osc2 * osc2Lvl) +
-        (sub  * subLvl)  +
-        (WhiteNoise.ar * noiseLvl)
+        (osc1 * osc1Level) +
+        (osc2 * osc2Level) +
+        (sub  * subLevel)  +
+        (WhiteNoise.ar * noiseLevel)
     ) * 0.25;
 
     // ── ENV 1 (filter) ───────────────────────────────────────────────────────
-    var env1 = EnvGen.kr(Env.adsr(atk1, dcy1, sus1, rel1), gate);
+    var env1 = EnvGen.kr(Env.adsr(filterAttack, filterDecay, filterSustain, filterRelease), gate);
 
     // ── FILTER (2-pole resonant + self-oscillation) ───────────────────────────
     //
@@ -152,17 +152,17 @@ SynthDef(\neutron, {
     //   as a pure sine at fc with no input required.
     //
     var ktMult  = freq / 440 * keyTrack + (1 - keyTrack);
-    var envMult = (env1 * env1Amt * 36).midiratio;   // up to ±36 semitones
+    var envMult = (env1 * envMod * 36).midiratio;   // up to ±36 semitones
     var lfoMult = (lfoToFilt * lfo * 24).midiratio;  // ±24 semitones
     var cvMult  = cvFilt.midiratio;
-    var fCutoff = (cutoff * ktMult * envMult * lfoMult * cvMult).clip(20, 20000);
-    var rq      = res.linexp(0, 1, 1.0, 0.003);     // rq: open → razor-thin resonance
+    var fCutoff = (filterCutoff * ktMult * envMult * lfoMult * cvMult).clip(20, 20000);
+    var rq      = filterRes.linexp(0, 1, 1.0, 0.003);     // rq: open → razor-thin resonance
     var fLP     = RLPF.ar(mixSig, fCutoff, rq);
     var fHP     = RHPF.ar(mixSig, fCutoff, rq);
     var fBP     = Resonz.ar(mixSig, fCutoff, rq);
     var fRaw    = SelectX.ar(filterMode, [fLP, fBP, fHP]);
     // Self-oscillation crossfade: SinOsc blends in as res crosses 0.88 → 1.0
-    var soAmt   = (res - 0.88).max(0) / 0.12;
+    var soAmt   = (filterRes - 0.88).max(0) / 0.12;
     var filtered = (fRaw + (SinOsc.ar(fCutoff) * soAmt * 0.5)).softclip;
 
     // ── OVERDRIVE ────────────────────────────────────────────────────────────
@@ -171,7 +171,7 @@ SynthDef(\neutron, {
     var afterOD    = XFade2.ar(filtered, drivenTone, drive * 2 - 1);
 
     // ── ENV 2 (VCA) ──────────────────────────────────────────────────────────
-    var env2   = EnvGen.kr(Env.adsr(atk2, dcy2, sus2, rel2), gate, doneAction: 2);
+    var env2   = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate, doneAction: 2);
     var vcaOut = afterOD * env2 * amp * cvAmp;
 
     // ── BBD DELAY ────────────────────────────────────────────────────────────
@@ -216,7 +216,7 @@ SynthDef(\neutron, {
   ~invOut = Bus.control(s, 1);
 
   ~lfo = Synth(\neutronLFO, [\rate, 0.5, \shape, 0, \out, ~lfoOut]);
-  ~syn = Synth(\neutron, [\cutoff, 800, \res, 0.7]);
+  ~syn = Synth(\neutron, [\filterCutoff, 800, \filterRes, 0.7]);
 
   // LFO → filter cutoff
   ~syn.map(\cvFilt, ~lfoOut);
@@ -231,7 +231,7 @@ SynthDef(\neutron, {
   ~syn.map(\cvPW2, ~invOut);
 
   // Self-oscillation demo — sweep the resonant tone with the filter:
-  ~syn = Synth(\neutron, [\res, 0.99, \osc1Lvl, 0, \osc2Lvl, 0,
-      \subLvl, 0, \noiseLvl, 0.1, \cutoff, 300]);
+  ~syn = Synth(\neutron, [\filterRes, 0.99, \osc1Level, 0, \osc2Level, 0,
+      \subLevel, 0, \noiseLevel, 0.1, \filterCutoff, 300]);
   ~syn.map(\cvFilt, ~lfoOut);   // LFO sweeps the self-oscillation pitch
 */

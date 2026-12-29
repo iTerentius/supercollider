@@ -4,7 +4,7 @@
 //
 // Usage:
 //   Ndef(\x, ~ufn[\moogLead]);              // prototype in Ndef
-//   Ndef(\x).set(\freq, 880, \cutoff, 1200); // live param control
+//   Ndef(\x).set(\freq, 880, \filterCutoff, 1200); // live param control
 //   SynthDef(\moogLead, ~ufn[\moogLead]).add // wraps with Out.ar already in analog_synthdefs.scd
 //
 // doneAction: \doneAction.ir(0)
@@ -23,7 +23,7 @@
     var osc1Level     = \osc1Level.kr(0.7),   osc2Level = \osc2Level.kr(0.5);
     var osc3Level     = \osc3Level.kr(0.3);
     var osc2Detune    = \osc2Detune.kr(0),    osc3Detune = \osc3Detune.kr(0);
-    var cutoff        = \cutoff.kr(2000),      resonance  = \resonance.kr(0.3);
+    var filterCutoff        = \filterCutoff.kr(2000),      filterRes  = \filterRes.kr(0.3);
     var filterEnvAmt  = \filterEnvAmt.kr(3000);
     var filterAttack  = \filterAttack.kr(0.01), filterDecay   = \filterDecay.kr(0.3);
     var filterSustain = \filterSustain.kr(0.5), filterRelease = \filterRelease.kr(0.5);
@@ -40,8 +40,8 @@
     mix       = (osc1 * osc1Level) + (osc2 * osc2Level) + (osc3 * osc3Level);
     filterEnv = EnvGen.kr(Env.adsr(filterAttack, filterDecay, filterSustain, filterRelease), gate);
     sig       = MoogFF.ar(mix,
-        (cutoff + (filterEnv * filterEnvAmt) + (lfo * lfoToFilter)).clip(20, 20000),
-        resonance * 4);
+        (filterCutoff + (filterEnv * filterEnvAmt) + (lfo * lfoToFilter)).clip(20, 20000),
+        filterRes * 4);
     ampEnv    = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate,
         doneAction: \doneAction.ir(0));
     Pan2.ar(sig * ampEnv * amp, pan)
@@ -55,7 +55,7 @@
     var amp           = \amp.kr(0.3),        pan     = \pan.kr(0);
     var pulseWidth    = \pulseWidth.kr(0.5), pwmRate = \pwmRate.kr(0.2);
     var pwmDepth      = \pwmDepth.kr(0.4),   subLevel = \subLevel.kr(0.3);
-    var cutoff        = \cutoff.kr(3000),    resonance = \resonance.kr(0.2);
+    var filterCutoff        = \filterCutoff.kr(3000),    filterRes = \filterRes.kr(0.2);
     var filterEnvAmt  = \filterEnvAmt.kr(2000);
     var filterAttack  = \filterAttack.kr(0.01), filterDecay   = \filterDecay.kr(0.5);
     var filterSustain = \filterSustain.kr(0.3), filterRelease = \filterRelease.kr(0.8);
@@ -70,8 +70,8 @@
     mix       = pulse + sub;
     filterEnv = EnvGen.kr(Env.adsr(filterAttack, filterDecay, filterSustain, filterRelease), gate);
     sig       = RLPF.ar(mix,
-        (cutoff + (filterEnv * filterEnvAmt)).clip(20, 20000),
-        1 - (resonance * 0.9));
+        (filterCutoff + (filterEnv * filterEnvAmt)).clip(20, 20000),
+        1 - (filterRes * 0.9));
     ampEnv    = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate,
         doneAction: \doneAction.ir(0));
     sig       = sig * ampEnv * amp;
@@ -88,7 +88,7 @@
     var osc1Shape     = \osc1Shape.kr(0),    osc2Shape    = \osc2Shape.kr(0);
     var osc2Detune    = \osc2Detune.kr(0.02), osc2Semitones = \osc2Semitones.kr(0);
     var oscMix        = \oscMix.kr(0.5),      sync         = \sync.kr(0);
-    var cutoff        = \cutoff.kr(4000),     resonance    = \resonance.kr(0.4);
+    var filterCutoff        = \filterCutoff.kr(4000),     filterRes    = \filterRes.kr(0.4);
     var filterEnvAmt  = \filterEnvAmt.kr(3500);
     var filterAttack  = \filterAttack.kr(0.05), filterDecay   = \filterDecay.kr(0.4);
     var filterSustain = \filterSustain.kr(0.3), filterRelease = \filterRelease.kr(1.0);
@@ -110,8 +110,8 @@
     sig      = XFade2.ar(osc1, osc2, (oscMix * 2) - 1);
     filterEnv = EnvGen.kr(Env.adsr(filterAttack, filterDecay, filterSustain, filterRelease), gate);
     sig      = MoogFF.ar(sig,
-        (cutoff + (filterEnv * filterEnvAmt) + (lfo * lfoToFilter)).clip(20, 20000),
-        resonance * 3.5);
+        (filterCutoff + (filterEnv * filterEnvAmt) + (lfo * lfoToFilter)).clip(20, 20000),
+        filterRes * 3.5);
     ampEnv   = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate,
         doneAction: \doneAction.ir(0));
     Pan2.ar(sig * ampEnv * amp * 0.5, pan)
@@ -124,19 +124,19 @@
     var freq      = \freq.kr(440),   gate      = \gate.kr(1);
     var amp       = \amp.kr(0.6),     pan       = \pan.kr(0);
     var waveform  = \waveform.kr(0);
-    var cutoff    = \cutoff.kr(800),  resonance = \resonance.kr(0.6);
-    var envMod    = \envMod.kr(0.7),  decay     = \decay.kr(0.2);
+    var filterCutoff    = \filterCutoff.kr(800),  filterRes = \filterRes.kr(0.6);
+    var envMod    = \envMod.kr(0.7),  filterDecay     = \filterDecay.kr(0.2);
     var accent    = \accent.kr(0),    slideTime = \slideTime.kr(0.1);
     var slide     = \slide.kr(0);
     var slideFreq, osc, filterEnv, actualResonance, sig, ampEnv;
 
     slideFreq       = Lag.kr(freq, slide * slideTime);
     osc             = Select.ar(waveform, [Saw.ar(slideFreq), Pulse.ar(slideFreq, 0.5)]);
-    filterEnv       = EnvGen.kr(Env.perc(0.001, decay, 1, -4), gate);
+    filterEnv       = EnvGen.kr(Env.perc(0.001, filterDecay, 1, -4), gate);
     filterEnv       = filterEnv * (1 + (accent * 2));
-    actualResonance = (resonance + (filterEnv * 0.3)).clip(0, 0.95);
+    actualResonance = (filterRes + (filterEnv * 0.3)).clip(0, 0.95);
     sig             = MoogFF.ar(osc,
-        (cutoff + (filterEnv * envMod * 8000)).clip(20, 20000),
+        (filterCutoff + (filterEnv * envMod * 8000)).clip(20, 20000),
         actualResonance * 4);
     ampEnv          = EnvGen.kr(Env.adsr(0.001, 0.1, 1.0, 0.05), gate,
         doneAction: \doneAction.ir(0));
@@ -152,7 +152,7 @@
     var osc1Level     = \osc1Level.kr(0.7), osc2Level = \osc2Level.kr(0.5);
     var osc2Detune    = \osc2Detune.kr(7),  ringMod   = \ringMod.kr(0);
     var hpfCutoff     = \hpfCutoff.kr(100), hpfRes    = \hpfRes.kr(0.2);
-    var lpfCutoff     = \lpfCutoff.kr(2000), lpfRes   = \lpfRes.kr(0.6);
+    var filterCutoff     = \filterCutoff.kr(2000), filterRes   = \filterRes.kr(0.6);
     var filterEnvAmt  = \filterEnvAmt.kr(3000);
     var filterAttack  = \filterAttack.kr(0.01),  filterDecay   = \filterDecay.kr(0.5);
     var filterSustain = \filterSustain.kr(0.2),  filterRelease = \filterRelease.kr(0.5);
@@ -170,8 +170,8 @@
         (hpfCutoff + (filterEnv * filterEnvAmt * eg2ToHPF)).clip(20, 20000),
         1 - (hpfRes * 0.9));
     sig       = MoogFF.ar(sig,
-        (lpfCutoff + (filterEnv * filterEnvAmt * eg2ToLPF)).clip(20, 20000),
-        lpfRes * 4);
+        (filterCutoff + (filterEnv * filterEnvAmt * eg2ToLPF)).clip(20, 20000),
+        filterRes * 4);
     ampEnv    = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate,
         doneAction: \doneAction.ir(0));
     Pan2.ar(sig * ampEnv * amp, pan)
@@ -183,11 +183,11 @@
 ~ufn[\sh101Lead] = {
     var freq       = \freq.kr(440),   gate         = \gate.kr(1);
     var amp        = \amp.kr(0.5),     pan          = \pan.kr(0);
-    var pwm        = \pwm.kr(0.5),     subOscLevel  = \subOscLevel.kr(0.4);
-    var cutoff     = \cutoff.kr(2500), resonance    = \resonance.kr(0.5);
+    var pulseWidth        = \pulseWidth.kr(0.5),     subLevel  = \subLevel.kr(0.4);
+    var filterCutoff     = \filterCutoff.kr(2500), filterRes    = \filterRes.kr(0.5);
     var envMod     = \envMod.kr(0.6);
-    var attack     = \attack.kr(0.01), decay        = \decay.kr(0.3);
-    var sustain    = \sustain.kr(0.6), release      = \release.kr(0.4);
+    var ampAttack     = \ampAttack.kr(0.01), ampDecay        = \ampDecay.kr(0.3);
+    var ampSustain    = \ampSustain.kr(0.6), ampRelease      = \ampRelease.kr(0.4);
     var lfoRate    = \lfoRate.kr(5),   lfoDelay     = \lfoDelay.kr(0.2);
     var lfoToPitch = \lfoToPitch.kr(0), lfoToFilter = \lfoToFilter.kr(0);
     var lfoToPWM   = \lfoToPWM.kr(0);
@@ -195,15 +195,15 @@
 
     lfoEnv    = EnvGen.kr(Env([0, 0, 1], [lfoDelay, 0.5]));
     lfo       = LFTri.kr(lfoRate) * lfoEnv;
-    pwmMod    = (pwm + (lfo * lfoToPWM)).clip(0.05, 0.95);
+    pwmMod    = (pulseWidth + (lfo * lfoToPWM)).clip(0.05, 0.95);
     osc       = Pulse.ar(freq * (1 + (lfo * lfoToPitch)), pwmMod);
-    sub       = Pulse.ar(freq * 0.25, 0.5, subOscLevel);
+    sub       = Pulse.ar(freq * 0.25, 0.5, subLevel);
     mix       = osc + sub;
-    filterEnv = EnvGen.kr(Env.adsr(attack, decay, sustain, release), gate);
+    filterEnv = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate);
     sig       = MoogFF.ar(mix,
-        (cutoff + (filterEnv * envMod * 5000) + (lfo * lfoToFilter)).clip(20, 20000),
-        resonance * 3.8);
-    ampEnv    = EnvGen.kr(Env.adsr(attack, decay, sustain, release), gate,
+        (filterCutoff + (filterEnv * envMod * 5000) + (lfo * lfoToFilter)).clip(20, 20000),
+        filterRes * 3.8);
+    ampEnv    = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate,
         doneAction: \doneAction.ir(0));
     Pan2.ar(sig * ampEnv * amp, pan)
 };
@@ -211,18 +211,18 @@
 ~ufn[\thickPad] = {
     |
     out = 0, freq = 440, amp = 0.5, 
-    gate = 1, attack = 2, release = 3, 
-    cutoff = 1200, rq = 0.6, detune = 0.005,
+    gate = 1, ampAttack = 2, ampRelease = 3, 
+    filterCutoff = 1200, filterRes = 0.6, detune = 0.005,
     pan = 0
     |
     var sig, env, filterEnv, lfo;
 
     // 1. Envelopes
     // Main amplitude envelope (ASR)
-    env = EnvGen.kr(Env.asr(attack, 1, release), gate, doneAction: 2);
+    env = EnvGen.kr(Env.asr(ampAttack, 1, ampRelease), gate, doneAction: 2);
     
     // Filter envelope: opens up the cutoff over the attack time
-    filterEnv = EnvGen.kr(Env.adsr(attack * 1.5, 1, 1, release), gate);
+    filterEnv = EnvGen.kr(Env.adsr(ampAttack * 1.5, 1, 1, ampRelease), gate);
 
     // 2. Oscillators
     // We create 8 detuned voices for a thick sound
@@ -238,8 +238,8 @@
     lfo = SinOsc.kr(0.1).range(0.8, 1.2); // Subtle movement
     sig = MoogFF.ar(
         sig, 
-        (cutoff * filterEnv * lfo).clip(20, 20000), 
-        gain: rq * 2
+        (filterCutoff * filterEnv * lfo).clip(20, 20000), 
+        gain: filterRes * 2
     );
 
     // 4. Stereo Width & Output
@@ -295,7 +295,7 @@
     arg out = 0, gate = 1, amp = 0.3, freq=110, 
         freq0 = 220, freq1 = 440, freq2 = 660,
         lfoRate = 0.3, lfoDepth = 0.15,
-        attackTime = 0.01, releaseTime = 2.0;
+        ampAttack = 0.01, ampRelease = 2.0;
 
     var lfo, freqs, amps, rings, sig, env;
 
@@ -325,7 +325,7 @@
     // DynKlang takes flat Arrays, not the backtick `[] syntax
     sig = DynKlang.ar(`[freqs, amps, rings]);
     // sig = 
-    env = EnvGen.kr(Env.asr(attackTime, 1.0, releaseTime), gate, doneAction: 2);
+    env = EnvGen.kr(Env.asr(ampAttack, 1.0, ampRelease), gate, doneAction: 2);
 
     Out.ar(out, (sig * env * amp).dup);
 };
@@ -336,13 +336,13 @@
 // =============================================================================
 ~ufn[\808] = ();
 ~ufn[\808][\kik] = {
-    arg out=0, pan=0, amp=0.5, freq=50, rel=0.8, 
+    arg out=0, pan=0, amp=0.5, freq=50, ampRelease=0.8, 
         pitchMod=4, pitchRel=0.1, clickAmp=0.2, 
-        dist=1.5, subAmp=0.4; // Added sub control
+        drive=1.5, subAmp=0.4; // Added sub control
 
     var env, pitchEnv, sig, click, sub;
 
-    env = EnvGen.ar(Env.perc(0.001, rel), doneAction: 2);
+    env = EnvGen.ar(Env.perc(0.001, ampRelease), doneAction: 2);
     
     // Use an exponential curve for the pitch drop - much punchier
     pitchEnv = EnvGen.ar(Env([freq * pitchMod, freq], [pitchRel], \exp));
@@ -351,14 +351,14 @@
     sig = SinOsc.ar(pitchEnv, 0.5pi);
     
     // THE SUB: Solid, non-moving low end
-    sub = SinOsc.ar(freq, 0.5pi) * EnvGen.ar(Env.perc(0.01, rel * 1.2));
+    sub = SinOsc.ar(freq, 0.5pi) * EnvGen.ar(Env.perc(0.01, ampRelease * 1.2));
     
     click = BPF.ar(WhiteNoise.ar(1), 2000, 0.5) * EnvGen.ar(Env.perc(0.001, 0.01)) * clickAmp;
     
     sig = sig + (sub * subAmp) + click;
     
     // CHARACTER: Use tanh for warmth, but try softclip for more "edge"
-    sig = (sig * dist).tanh; 
+    sig = (sig * drive).tanh; 
     sig = LeakDC.ar(sig); // Keeps the signal centered after distortion
     
     sig = Pan2.ar(sig * env * amp, pan);
@@ -367,7 +367,7 @@
 
 ~ufn[\808][\sn] = {
     arg out=0, pan=0, amp=0.4,
-        att=0.001, rel=0.15, 
+        ampAttack=0.001, ampRelease=0.15, 
         snapRel=0.2,    // Length of the "snare" noise
         toneFreq=180,   // Base frequency of the drum head
         snappy=0.5;     // Mix between tone and noise
@@ -375,17 +375,17 @@
     var env, tone, noise, sig;
 
     // Amplitude Envelopes
-    env = EnvGen.ar(Env.perc(att, rel), doneAction: 2);
+    env = EnvGen.ar(Env.perc(ampAttack, ampRelease), doneAction: 2);
     
     // 1. Tone: Two sines tuned apart to simulate drum head resonance
     tone = SinOsc.ar(toneFreq) + SinOsc.ar(toneFreq * 1.5);
-    tone = tone * EnvGen.ar(Env.perc(att, rel * 0.5));
+    tone = tone * EnvGen.ar(Env.perc(ampAttack, ampRelease * 0.5));
 
     // 2. Snappy: The noise component
     noise = WhiteNoise.ar;
     noise = HPF.ar(noise, 1000); // Remove low end from noise
     noise = BPF.ar(noise, 2000, 0.5);
-    noise = noise * EnvGen.ar(Env.perc(att, snapRel)) * snappy;
+    noise = noise * EnvGen.ar(Env.perc(ampAttack, snapRel)) * snappy;
 
     sig = tone + noise;
     sig = sig.softclip; // Glue it together
@@ -395,15 +395,15 @@
 
 ~ufn[\808][\hh] = {
     arg out=0, pan=0, amp=0.3,
-        att=0.001, rel=0.05,
-        hpf=3000,       // filter cutoff — vary for brightness; \oct:3 (\midinote:42/46) for Bitwig routing
+        ampAttack=0.001, ampRelease=0.05,
+        hpfCutoff=3000,       // filter cutoff — vary for brightness; \oct:3 (\midinote:42/46) for Bitwig routing
         res=0.1,
         gate=1;
     // freq intentionally absent — hat is unpitched; Pbind's freq goes to MIDI routing only
 
     var env, sig, osclist;
 
-    env = EnvGen.ar(Env.perc(att, rel), doneAction: 2);
+    env = EnvGen.ar(Env.perc(ampAttack, ampRelease), doneAction: 2);
 
     // Fixed metallic ratios; HPF kills fundamentals, high harmonics give the hat character
     osclist = [2, 3, 4.1, 5.4, 6.7, 8.2] * 200;
@@ -411,8 +411,8 @@
         Pulse.ar(osclist[i], 0.5);
     });
 
-    sig = HPF.ar(sig, hpf);
-    sig = BPF.ar(sig, hpf * 2, 0.5);
+    sig = HPF.ar(sig, hpfCutoff);
+    sig = BPF.ar(sig, hpfCutoff * 2, 0.5);
 
     Out.ar(out, Pan2.ar(sig * env * amp, pan));
 };

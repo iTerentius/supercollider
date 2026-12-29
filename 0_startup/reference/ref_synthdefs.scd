@@ -50,7 +50,7 @@ Synth(\duck, [
 
 // --- Other synthdefs ---
 // \bass8      FM bass      args: out, amp, gate, pan, freq
-// \cello      bowed string args: out, amp, gate, pan, freq, rq, atk, dcy, sustain, rls, dur
+// \cello      bowed string args: out, amp, gate, pan, freq, rq, ampAttack, ampDecay, ampSustain, ampRelease, maxDur
 // \ks_string  Karplus      args: out, amp, gate, pan, freq, rand, delayTime, sustain
 // \t1002      FM percuss   args: out, amp, gate, pan, freq, noise, ph
 // \test       sine test    args: out, sustain, freq, pan, noise

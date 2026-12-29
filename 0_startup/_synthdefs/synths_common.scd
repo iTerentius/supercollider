@@ -123,7 +123,7 @@ SynthDef(\fmSaw,{| out=0, gate=1,  vel=0.7 |
 	// f = f.clip(20,900);
 
 	// Was Env.perc: no release node, so `gate` had no effect on note-off — every
-	// voice held its node for the full fixed att+rel (~4s) regardless of when
+	// voice held its node for the full fixed attack+release (~4s) regardless of when
 	// note-off arrived. Fine for pattern-triggered use (fm1/synthsA.scd), but
 	// this SynthDef is also driven directly by ~midiInMap's note-on/note-off
 	// gate protocol (0_startup/_includes/midi-in-play.scd), where dense note
@@ -132,9 +132,9 @@ SynthDef(\fmSaw,{| out=0, gate=1,  vel=0.7 |
 	// audio-thread xruns once node count got high enough. Env.asr responds to
 	// gate like \pm1 already does, so note-off releases the voice promptly.
 	e = EnvGen.kr(Env.asr(
-		Rand(0.8,1.2)* \att.kr(0.015),
+		Rand(0.8,1.2)* \ampAttack.kr(0.015),
 		1,
-		\rel.kr(4.02),
+		\ampRelease.kr(4.02),
 		curve: \curve.kr(-4)
 	),
 		gate: gate,
@@ -182,8 +182,8 @@ SynthDef(\fm3,{| out=0,  gate=1,  vel=0.7 |
 	// f = f.clip(20,900);
 
 	e = EnvGen.kr(Env.perc(
-		Rand(0.8,1.2)* \att.kr(0.015),  
-		\rel.kr(4.02), 
+		Rand(0.8,1.2)* \ampAttack.kr(0.015),  
+		\ampRelease.kr(4.02), 
 		curve: \curve.kr(-4)
 	),
 		gate: gate,
@@ -228,7 +228,7 @@ SynthDef(\fm3,{| out=0,  gate=1,  vel=0.7 |
 	SynthDef(\cello, {
 		arg 
 		out = 0, 
-		sustain=0.5, 
+		ampSustain=0.5, 
 		amp = 0.2, 
 		begin=0,end=1, 
 		gate = 1, 
@@ -238,22 +238,22 @@ SynthDef(\fm3,{| out=0,  gate=1,  vel=0.7 |
 		rand=0, 
 		delayTime=0, 
 		rq=0.1, 
-		atk=0.01, 
-		dcy=0.1, 
-		rls=0.4, 
+		ampAttack=0.01, 
+		ampDecay=0.1, 
+		ampRelease=0.4, 
 		aux=0, 
 		auxsend=0.1, 
-		dur=2;
+		maxDur=2;
 		// |
 		// freq=440, amp=1.0, out=0, pan=0.0, rq=0.1,
-		// atk=0.01, dcy=0.1, sustain=0.5, rls=0.4, 
-		// gate=1, dur=2,
+		// ampAttack=0.01, ampDecay=0.1, ampSustain=0.5, ampRelease=0.4, 
+		// gate=1, maxDur=2,
 		// aux=0, auxsend=0.1
 		// |
 		var sig, env,width;
-		env = EnvGen.ar(Env.adsr(atk, dcy, sustain, rls), gate, doneAction:2);
+		env = EnvGen.ar(Env.adsr(ampAttack, ampDecay, ampSustain, ampRelease), gate, doneAction:2);
 		width = LFNoise2.kr(1).range(0.001, 0.01);
-		sig = VarSaw.ar(freq+ SinOsc.ar(6,mul:Line.kr(0.0, 1, dur,doneAction:2)), width:width);
+		sig = VarSaw.ar(freq+ SinOsc.ar(6,mul:Line.kr(0.0, 1, maxDur,doneAction:2)), width:width);
 		sig = RLPF.ar(sig, freq*1, rq);
 		sig = Decimator.ar(sig, 22050,2);
 		sig = sig *env* amp * 0.2;

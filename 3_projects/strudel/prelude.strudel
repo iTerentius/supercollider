@@ -17,7 +17,47 @@ globalThis.arange = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
 
 globalThis.registerControls = (...names) => names.forEach(n => { globalThis[n] = registerControl(n)[n]; });
 
-registerControls('f0ratio', 'f1ratio', 'modInd0', 'modInd1', 'att', 'rel');
+// Controls of the custom SynthDefs (0_startup/_synthdefs), so they work as
+// methods: note("c3").s("moogLead").filterCutoff(800).ampRelease(.3)
+// Built into Strudel already: amp pan curve detune drive slide.
+// After adding a control to a SynthDef, add its name here.
+[
+  // shared by several synths
+  'osc1Level osc2Level osc3Level osc2Detune osc3Detune filterCutoff filterRes',
+  'filterEnvAmt filterAttack filterDecay filterSustain filterRelease ampAttack',
+  'ampDecay ampSustain ampRelease lfoRate lfoToPitch lfoToFilter osc2Semitones',
+  'sync lfoShape lfoToOsc1 lfoToOsc2 lfoToPWM pulseWidth subLevel hpfCutoff',
+  'envMod osc1Oct osc2Oct noiseLevel keyTrack cvOsc1 cvOsc2 cvFilt cvAmp rq',
+  // prophetLead
+  'osc1Shape osc2Shape oscMix',
+  // junoChord
+  'pwmRate pwmDepth chorusDepth',
+  // ms20Bass
+  'ringMod hpfRes eg2ToHPF eg2ToLPF',
+  // acidBass
+  'waveform accent slideTime',
+  // sh101Lead
+  'lfoDelay',
+  // modelD
+  'glide osc1Wave osc2Wave osc3Wave osc3Oct osc3KbdTrack osc3Freq noiseType',
+  'decayOn modWheel modToOsc modToFilter modSource cvOsc3',
+  // neutron
+  'osc1Blend osc1PW osc2Blend osc2PW osc2Fine osc2Track lfoToPW1 lfoToPW2',
+  'lfoToFilt filterMode driveTone driveLevel delTime delFB delMix cvPW1 cvPW2',
+  // harpy1
+  'freqmod',
+  // dk
+  'lfoDepth',
+  // fmSaw
+  'vel f0ratio f1ratio f2ratio modInd0 modInd1 modInd2 midEQratio boostAtten',
+  'pgain onepole',
+  // cello
+  'maxDur',
+  // kik808
+  'pitchMod pitchRel clickAmp subAmp',
+  // sn808
+  'snapRel toneFreq snappy',
+].forEach((names) => registerControls(...names.split(' ')));
 
 // Pattern SuperCollider from here (SC side: 0_startup/_includes/strudel-ctl.scd).
 //   nd('fxsGreyhole', 'size', sine.range(0.5, 3).segment(16))  - any Ndef control
@@ -28,6 +68,19 @@ globalThis.nd = (name, ctl, pat) => {
   return registerControl(key)[key](pat);
 };
 globalThis.scfn = (name, pat) => nd('scfn', name, pat);
+
+// The same as nd(), with the effect's controls as functions:
+//   $: fxsDistort.bbits("<8 4>")   =   $: nd('fxsDistort', 'bbits', "<8 4>")
+Object.entries({
+  fxsGreyhole: 'delayTime damp size diff feedback modDepth modFreq amp',
+  fxsMod: 'wet1 rate depth mix amp',
+  fxsDistort: 'wet1 drive clock bits b1 b2 b3 b4 b5 b6 b7 b8 fxMode shape delTime delFB' +
+    ' pitchShift stepRate sf0 sf1 sf2 sf3 filterType filterFreq filterQ naked' +
+    ' dressed wet2 brate bbits bmix mute amp wet3 gain wfmix',
+  fxsGlitch: 'wet3 rate mix amp wet4 chunk freeze smear freezeSmear',
+}).forEach(([fx, ctls]) => {
+  globalThis[fx] = Object.fromEntries(ctls.split(' ').map((c) => [c, (pat) => nd(fx, c, pat)]));
+});
 
 // Per-file samples and stem recording (SC side: boot.scd). Repeats are ignored,
 // so these can sit in a file as ordinary $: lines. Single quotes only.

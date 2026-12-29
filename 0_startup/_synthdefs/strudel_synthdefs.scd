@@ -17,7 +17,7 @@ SynthDef(\st_fm3, {
 	// \modInd1, Pfunc{rrand(0,1.0)},
 	// \modInd2, Pfunc{rrand(0,0.5)},
   | out, sustain=1, note=60, gate=1, vel=0.7, pan, accelerate, speed=1, begin=0, end=1, 
-  amp=1, att=0.015,  rel=4.02, curve=4, f0ratio=2,  f1ratio=2,  f2ratio=4, 
+  amp=1, ampAttack=0.015,  ampRelease=4.02, curve=4, f0ratio=2,  f1ratio=2,  f2ratio=4, 
   modInd0=1,  modInd1=1.4,  modInd2=2.5,  
   midEQratio=5, rq=0.5, boostAtten=32, pgain=0.1,  onepole=0.8 |
 
@@ -30,8 +30,8 @@ SynthDef(\st_fm3, {
   f = 440 * 2.pow((note - 69) / 12);  // f = f.clip(20,900);
 
   e = EnvGen.kr(Env.perc(
-    Rand(0.8,1.2)* att,  
-    rel, 
+    Rand(0.8,1.2)* ampAttack,  
+    ampRelease, 
     curve: curve
   ),
   gate: gate,

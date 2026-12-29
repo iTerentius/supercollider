@@ -4,7 +4,7 @@
 //
 // To prototype any of these in an Ndef:
 //   Ndef(\x, ~ufn[\moogLead]);
-//   Ndef(\x).set(\freq, 880, \cutoff, 1200);
+//   Ndef(\x).set(\freq, 880, \filterCutoff, 1200);
 //
 // doneAction: Pbind's default event sends \doneAction=2 → synth self-frees after envelope.
 

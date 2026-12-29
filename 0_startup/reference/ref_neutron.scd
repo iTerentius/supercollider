@@ -35,16 +35,16 @@ Pdef(\bass, Pbind(
 // osc2Blend  0..1         0.0     (0=saw, 0.5=pulse, 1=tri)
 // osc2PW     0.01..0.99   0.5
 // osc2Oct    int          0
-// osc2Semi   semitones    0.0     (coarse detune)
+// osc2Semitones   semitones    0.0     (coarse detune)
 // osc2Fine   cents        0.0     (fine detune)
 // osc2Track  0/1          1       (0=free-running, useful as second LFO)
 // sync       0/1          0       (hard sync OSC2 → OSC1)
 
 // --- Oscillator mixer ---
-// osc1Lvl    0..1         0.7
-// osc2Lvl    0..1         0.7
-// subLvl     0..1         0.0     (square, -1 oct from OSC1)
-// noiseLvl   0..1         0.0
+// osc1Level    0..1         0.7
+// osc2Level    0..1         0.7
+// subLevel     0..1         0.0     (square, -1 oct from OSC1)
+// noiseLevel   0..1         0.0
 
 // --- LFO (audio-rate capable) ---
 // lfoRate    Hz           1.0
@@ -56,18 +56,18 @@ Pdef(\bass, Pbind(
 // lfoToFilt  -1..1        0.0     (±24 semitones of cutoff)
 
 // --- Filter ---
-// cutoff     Hz           2000
-// res        0..1         0.2     (self-oscillates above ~0.88)
+// filterCutoff     Hz           2000
+// filterRes        0..1         0.2     (self-oscillates above ~0.88)
 // filterMode 0..2         0       (0=LP 1=BP 2=HP, fractional crossfade)
 // keyTrack   0..1         0.0     (cutoff tracks keyboard pitch)
-// env1Amt    -1..1        0.5     (ENV1 depth; negative = inverted)
+// envMod    -1..1        0.5     (ENV1 depth; negative = inverted)
 
 // --- ENV 1 (filter) ---
-// atk1  dcy1  sus1  rel1         (seconds / 0..1 level)
+// filterAttack  filterDecay  filterSustain  filterRelease         (seconds / 0..1 level)
 //  0.01  0.3   0.5   0.3
 
 // --- ENV 2 (amp/VCA) ---
-// atk2  dcy2  sus2  rel2
+// ampAttack  ampDecay  ampSustain  ampRelease
 //  0.01  0.1   0.9   0.3
 
 // --- Overdrive ---
@@ -95,10 +95,10 @@ Pdef(\bass, Pbind(
 // --- Fat detuned bass ---
 Synth(\neutron, [
     \out, ~t1.inbus.index, \freq, 55,
-    \osc2Semi, 0.0, \osc2Fine, 7,   // slight detune
-    \cutoff, 600, \res, 0.3, \env1Amt, 0.8,
-    \atk1, 0.001, \dcy1, 0.4, \sus1, 0.1,
-    \atk2, 0.001, \dcy2, 0.3, \sus2, 0.0,
+    \osc2Semitones, 0.0, \osc2Fine, 7,   // slight detune
+    \filterCutoff, 600, \filterRes, 0.3, \envMod, 0.8,
+    \filterAttack, 0.001, \filterDecay, 0.4, \filterSustain, 0.1,
+    \ampAttack, 0.001, \ampDecay, 0.3, \ampSustain, 0.0,
 ]);
 
 // --- PWM pad (LFO sweeping both pulse widths in opposite directions) ---
@@ -107,35 +107,35 @@ Synth(\neutron, [
     \osc1Blend, 1.0, \osc2Blend, 1.0,   // both in pulse mode
     \lfoRate, 0.4, \lfoShape, 0,
     \lfoToPW1, 0.8, \lfoToPW2, -0.8,    // opposite sweep = classic PWM
-    \cutoff, 3000, \res, 0.1,
-    \atk2, 1.5, \sus2, 1, \rel2, 2,
+    \filterCutoff, 3000, \filterRes, 0.1,
+    \ampAttack, 1.5, \ampSustain, 1, \ampRelease, 2,
 ]);
 
 // --- Hard sync lead ---
 Synth(\neutron, [
     \out, ~t1.inbus.index,
-    \osc2Semi, 7, \sync, 1,             // sync with interval
-    \cutoff, 1800, \res, 0.5, \env1Amt, 0.6,
-    \atk1, 0.001, \dcy1, 0.2, \sus1, 0.3,
+    \osc2Semitones, 7, \sync, 1,             // sync with interval
+    \filterCutoff, 1800, \filterRes, 0.5, \envMod, 0.6,
+    \filterAttack, 0.001, \filterDecay, 0.2, \filterSustain, 0.3,
     \drive, 0.4,
 ]);
 
 // --- Self-oscillating filter tone (no oscillators) ---
 ~n = Synth(\neutron, [
     \out, ~t1.inbus.index,
-    \osc1Lvl, 0, \osc2Lvl, 0, \subLvl, 0, \noiseLvl, 0,
-    \res, 0.95, \cutoff, 300, \env1Amt, 0,
-    \atk2, 0, \sus2, 1, \rel2, 0.5,
+    \osc1Level, 0, \osc2Level, 0, \subLevel, 0, \noiseLevel, 0,
+    \filterRes, 0.95, \filterCutoff, 300, \envMod, 0,
+    \ampAttack, 0, \ampSustain, 1, \ampRelease, 0.5,
 ]);
-~n.set(\cutoff, 600);   // pitch the resonant tone
+~n.set(\filterCutoff, 600);   // pitch the resonant tone
 
 // --- Noise + resonance percussion ---
 Synth(\neutron, [
     \out, ~t1.inbus.index,
-    \osc1Lvl, 0, \osc2Lvl, 0, \noiseLvl, 1,
-    \cutoff, 800, \res, 0.7, \env1Amt, 1.0,
-    \atk1, 0.001, \dcy1, 0.15, \sus1, 0, \rel1, 0.1,
-    \atk2, 0.001, \dcy2, 0.15, \sus2, 0, \rel2, 0.1,
+    \osc1Level, 0, \osc2Level, 0, \noiseLevel, 1,
+    \filterCutoff, 800, \filterRes, 0.7, \envMod, 1.0,
+    \filterAttack, 0.001, \filterDecay, 0.15, \filterSustain, 0, \filterRelease, 0.1,
+    \ampAttack, 0.001, \ampDecay, 0.15, \ampSustain, 0, \ampRelease, 0.1,
 ]);
 
 // =============================================================================
@@ -155,7 +155,7 @@ Synth(\neutron, [
 ~invOut = Bus.control(s, 1);
 
 ~lfo = Synth(\neutronLFO, [\rate, 0.5, \shape, 0, \out, ~lfoOut]);
-~n   = Synth(\neutron, [\out, ~t1.inbus.index, \cutoff, 800, \res, 0.5]);
+~n   = Synth(\neutron, [\out, ~t1.inbus.index, \filterCutoff, 800, \filterRes, 0.5]);
 
 // Patch cable in:
 ~n.map(\cvFilt, ~lfoOut);
@@ -201,16 +201,16 @@ Pdef(\neutron, Pbind(
     \osc2Blend,  0.0,         // 0..1      0=saw, 0.5=pulse, 1=tri
     \osc2PW,     0.5,         // 0.01..0.99
     \osc2Oct,    0,           // -3..+3    integer octave offset
-    \osc2Semi,   0.0,         // ±24 semitones   coarse detune
+    \osc2Semitones,   0.0,         // ±24 semitones   coarse detune
     \osc2Fine,   0.0,         // ±100 cents      fine detune
     \osc2Track,  1,           // 0/1       0=free-running (second LFO)
     \sync,       0,           // 0/1       hard sync OSC2 → OSC1
 
     // --- oscillator mixer ---
-    \osc1Lvl,    0.7,         // 0..1
-    \osc2Lvl,    0.7,         // 0..1
-    \subLvl,     0.0,         // 0..1      square, -1 oct from OSC1
-    \noiseLvl,   0.0,         // 0..1      white noise
+    \osc1Level,    0.7,         // 0..1
+    \osc2Level,    0.7,         // 0..1
+    \subLevel,     0.0,         // 0..1      square, -1 oct from OSC1
+    \noiseLevel,   0.0,         // 0..1      white noise
 
     // --- lfo (audio-rate capable) ---
     \lfoRate,    1.0,         // 0.01..10000 Hz  (audio-rate above ~20)
@@ -222,23 +222,23 @@ Pdef(\neutron, Pbind(
     \lfoToFilt,  0.0,         // -1..+1    ±24 semitones of cutoff
 
     // --- filter (2-pole SVF) ---
-    \cutoff,     2000,        // 20..20000 Hz
-    \res,        0.2,         // 0..1      self-oscillates above ~0.88
+    \filterCutoff,     2000,        // 20..20000 Hz
+    \filterRes,        0.2,         // 0..1      self-oscillates above ~0.88
     \filterMode, 0,           // 0..2      0=LP 1=BP 2=HP  (fractional crossfade)
     \keyTrack,   0.0,         // 0..1      1=cutoff tracks keyboard 1:1
-    \env1Amt,    0.5,         // -1..+1    ENV1 depth (neg = inverted), ±36 semitones
+    \envMod,    0.5,         // -1..+1    ENV1 depth (neg = inverted), ±36 semitones
 
     // --- env 1 (filter) ---
-    \atk1,       0.01,        // 0.001..30 sec
-    \dcy1,       0.3,         // 0.001..30 sec
-    \sus1,       0.5,         // 0..1
-    \rel1,       0.3,         // 0.001..30 sec
+    \filterAttack,       0.01,        // 0.001..30 sec
+    \filterDecay,       0.3,         // 0.001..30 sec
+    \filterSustain,       0.5,         // 0..1
+    \filterRelease,       0.3,         // 0.001..30 sec
 
     // --- env 2 (amp/VCA) ---
-    \atk2,       0.01,        // 0.001..30 sec
-    \dcy2,       0.1,         // 0.001..30 sec
-    \sus2,       0.9,         // 0..1
-    \rel2,       0.3,         // 0.001..30 sec
+    \ampAttack,       0.01,        // 0.001..30 sec
+    \ampDecay,       0.1,         // 0.001..30 sec
+    \ampSustain,       0.9,         // 0..1
+    \ampRelease,       0.3,         // 0.001..30 sec
 
     // --- overdrive ---
     \drive,      0.0,         // 0..1      gain up to ×21 pre-softclip

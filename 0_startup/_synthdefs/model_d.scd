@@ -21,12 +21,12 @@
     |freq=440, gate=1, amp=0.7, out=0,
     glide=0.0,
     osc1Wave=2, osc1Oct=0,
-    osc2Wave=2, osc2Oct=0, osc2Fine=0.0,
-    osc3Wave=0, osc3Oct=0, osc3Fine=0.0, osc3KbdTrack=1, osc3Freq=1.0,
-    osc1Lvl=0.7, osc2Lvl=0.7, osc3Lvl=0.0, noiseLvl=0.0, noiseType=0,
-    cutoff=1000, emphasis=0.2, kbdAmt=0.5, contourAmt=0.5, drive=0.0,
-    fAtk=0.001, fDcy=0.3, fSus=0.5, decayOn=1,
-    aAtk=0.001, aDcy=0.3, aSus=0.9,
+    osc2Wave=2, osc2Oct=0, osc2Detune=0.0,
+    osc3Wave=0, osc3Oct=0, osc3Detune=0.0, osc3KbdTrack=1, osc3Freq=1.0,
+    osc1Level=0.7, osc2Level=0.7, osc3Level=0.0, noiseLevel=0.0, noiseType=0,
+    filterCutoff=1000, filterRes=0.2, keyTrack=0.5, envMod=0.5, drive=0.0,
+    filterAttack=0.001, filterDecay=0.3, filterSustain=0.5, decayOn=1,
+    ampAttack=0.001, ampDecay=0.3, ampSustain=0.9,
     modWheel=0.0, modToOsc=0, modToFilter=0, modSource=0,
     cvOsc1=0.0, cvOsc2=0.0, cvOsc3=0.0, cvFilt=0.0, cvAmp=1.0 |
 
@@ -53,8 +53,8 @@
 
     // --- OSC 3 (keyboard follower or free-running LFO) ---
     // osc3KbdTrack=1 → tracks keyboard; =0 → free at osc3Freq Hz
-    // osc3Oct and osc3Fine (semitones) apply only in kbd mode
-    osc3KbdFreq  = glidedFreq * (2 ** osc3Oct) * (2 ** (osc3Fine / 12)) * (2 ** (cvOsc3 / 12));
+    // osc3Oct and osc3Detune (semitones) apply only in kbd mode
+    osc3KbdFreq  = glidedFreq * (2 ** osc3Oct) * (2 ** (osc3Detune / 12)) * (2 ** (cvOsc3 / 12));
     osc3BaseFreq = ((osc3Freq * (1 - osc3KbdTrack)) + (osc3KbdFreq * osc3KbdTrack)).max(0.01);
     osc3t0 = LFTri.ar(osc3BaseFreq);
     osc3t1 = LFSaw.ar(osc3BaseFreq).neg;
@@ -79,8 +79,8 @@
     osc1Sig = SelectX.ar(osc1Wave.clip(0, 5), [osc1t0, osc1t1, osc1t2, osc1t3, osc1t4, osc1t5]);
 
     // --- OSC 2 ---
-    // osc2Fine in semitones (hardware range ±7st)
-    osc2Freq = (glidedFreq * (2 ** osc2Oct) * (2 ** (osc2Fine / 12)) * (2 ** (cvOsc2 / 12)) * (2 ** ((modAmt * modToOsc * 5) / 12))).max(0.01);
+    // osc2Detune in semitones (hardware range ±7st)
+    osc2Freq = (glidedFreq * (2 ** osc2Oct) * (2 ** (osc2Detune / 12)) * (2 ** (cvOsc2 / 12)) * (2 ** ((modAmt * modToOsc * 5) / 12))).max(0.01);
     osc2t0 = LFTri.ar(osc2Freq);
     osc2t1 = LFSaw.ar(osc2Freq).neg;
     osc2t2 = LFSaw.ar(osc2Freq);
@@ -94,34 +94,34 @@
 
     // --- Oscillator mixer — CRITICAL: parenthesize every product ---
     mixSig = (
-        (osc1Sig * osc1Lvl) + (osc2Sig * osc2Lvl) +
-        (osc3Sig * osc3Lvl) + (noiseSig * noiseLvl)
+        (osc1Sig * osc1Level) + (osc2Sig * osc2Level) +
+        (osc3Sig * osc3Level) + (noiseSig * noiseLevel)
     ) * 0.25;
 
     // --- Pre-filter drive ---
     drivenSig = (mixSig * (1 + (drive * 8))).softclip;
 
     // --- Filter contour envelope (ADS + decayOn switch) ---
-    // decayOn=1: release=fDcy (classic Minimoog — contour fades with key held)
+    // decayOn=1: release=filterDecay (classic Minimoog — contour fades with key held)
     // decayOn=0: release=60s  (sustain-hold mode — contour holds until key release)
-    fRel = Select.kr(decayOn, [60.0, fDcy]);
-    eg1  = EnvGen.kr(Env.adsr(fAtk, fDcy, fSus, fRel), gate);
+    fRel = Select.kr(decayOn, [60.0, filterDecay]);
+    eg1  = EnvGen.kr(Env.adsr(filterAttack, filterDecay, filterSustain, fRel), gate);
 
     // --- MoogFF ladder filter ---
     // Keyboard tracking: CRITICAL — parenthesize the product term
-    ktMult = ((glidedFreq / 440) * kbdAmt) + (1 - kbdAmt);
+    ktMult = ((glidedFreq / 440) * keyTrack) + (1 - keyTrack);
     fFreq  = (
-        cutoff * ktMult
-        * (2 ** (eg1 * contourAmt * 4))           // contour: up to +4 oct at peak
+        filterCutoff * ktMult
+        * (2 ** (eg1 * envMod * 4))           // contour: up to +4 oct at peak
         * (2 ** ((modAmt * modToFilter * 2)))      // mod wheel: ±2 oct
         * (2 ** cvFilt)                            // CV: in octaves
     ).clip(20, 20000);
-    fGain    = emphasis.linlin(0, 1, 0, 4.0);     // self-oscillates at emphasis ≥ ~0.88
+    fGain    = filterRes.linlin(0, 1, 0, 4.0);     // self-oscillates at emphasis ≥ ~0.88
     filtered = MoogFF.ar(drivenSig, fFreq, fGain);
 
     // --- Amp contour envelope (ADS + decayOn switch, shared) ---
-    aRel   = Select.kr(decayOn, [60.0, aDcy]);
-    eg2    = EnvGen.kr(Env.adsr(aAtk, aDcy, aSus, aRel), gate, doneAction: Done.freeSelf);
+    aRel   = Select.kr(decayOn, [60.0, ampDecay]);
+    eg2    = EnvGen.kr(Env.adsr(ampAttack, ampDecay, ampSustain, aRel), gate, doneAction: Done.freeSelf);
 
     // --- VCA → stereo output ---
     vcaOut = filtered * eg2 * amp * cvAmp;
