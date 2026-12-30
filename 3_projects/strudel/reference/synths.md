@@ -4,7 +4,7 @@ Every control of every playable SynthDef: range, starting value, what it does.
 Effects are in [effects.md](effects.md).
 
 ```javascript
-$: note("c2 g2").s("moogLead").filterCutoff("<800 3000>").filterRes(.5).amp(.4)
+$: note("c2 g2").s("moogLead").filterCutoff("<800 3000>").filterRes(.5)
 ```
 
 **Jump to:** [moogLead](#mooglead) · [prophetLead](#prophetlead) · [junoChord](#junochord) ·
@@ -24,12 +24,12 @@ $: note("c2 g2").s("moogLead").filterCutoff("<800 3000>").filterRes(.5).amp(.4)
 |---|---|
 | Pitch | Always give a `note` (`sn808` and `hh808` have no pitch, but `note` does no harm) |
 | `.amp()` | 0 to 1. Strudel sends 1 unless you set it. `fmSaw` and `fm3` have none: use `.gain()` |
-| `.gain()` | Works on everything |
+| `.gain()` | Works on everything, samples too (they ignore `.amp()`). 0.8 unless you set it; .4 is 6 dB down |
 | `.pan()` | 0 to 1, 0.5 = centre. No effect on `modelD neutron harpy1 dk fmSaw fm3`: pan their `ins` instead |
 | Note length | A synth stops when its event ends. `.clip(.5)` is shorter, `.clip(2)` longer |
 | Tail | `.release(.5)` adds a half-second fade after the event. With it, `.amp()` counts twice (.5 sounds like .25) |
 | LFOs | Restart with every note. `lfoRate` and `lfoShape` need an `lfoTo...` control to be heard |
-| Loudest | `junoChord kik808 dk`: start at `.amp(.3)`. Quietest: `fmSaw fm3` |
+| Level | All matched to sit near the samples at the same `.gain()`. Adjust one in SC: `~strudelTrim[\bass8] = -10` (dB); the list is in `0_startup/_includes/strudel-ctl.scd` |
 
 **Release controls.** `ampRelease` only does something on `fm3 st_fm3 kik808 sn808 hh808`. On the others the
 note never reaches its release stage, so use `.release()` for a tail. `filterRelease` never does anything.
@@ -46,7 +46,7 @@ Three saws into a ladder filter.
 
 ```javascript
 $: note("c2 eb2 g2 bb1").s("moogLead").osc2Detune(.1).osc3Detune(-12)
-  .filterCutoff(400).filterEnvAmt(2500).filterDecay(.2).filterSustain(.1).filterRes(.5).amp(.4)
+  .filterCutoff(400).filterEnvAmt(2500).filterDecay(.2).filterSustain(.1).filterRes(.5)
 ```
 
 | Control | Range | Start | Notes |
@@ -75,7 +75,7 @@ Two oscillators with blendable shapes, sync, one LFO to everything.
 
 ```javascript
 $: note("c3 g3").s("prophetLead").osc1Shape(2).osc2Detune(2).lfoToPWM(.3).lfoRate(.5)
-  .filterCutoff(1200).amp(.5)
+  .filterCutoff(1200)
 ```
 
 | Control | Range | Start | Notes |
@@ -107,7 +107,7 @@ $: note("c3 g3").s("prophetLead").osc1Shape(2).osc2Detune(2).lfoToPWM(.3).lfoRat
 Pulse with moving width, sub oscillator, built-in chorus.
 
 ```javascript
-$: note("<[c3,eb3,g3] [ab2,c3,eb3]>").s("junoChord").ampAttack(.3).filterCutoff(900).release(1).amp(.3)
+$: note("<[c3,eb3,g3] [ab2,c3,eb3]>").s("junoChord").ampAttack(.3).filterCutoff(900).release(1)
 ```
 
 | Control | Range | Start | Notes |
@@ -132,7 +132,7 @@ $: note("<[c3,eb3,g3] [ab2,c3,eb3]>").s("junoChord").ampAttack(.3).filterCutoff(
 Pulse plus a deep sub. One envelope drives both volume and filter.
 
 ```javascript
-$: note("c3*8").s("sh101Lead").filterCutoff(500).envMod(.8).ampDecay(.15).ampSustain(.1).amp(.4)
+$: note("c3*8").s("sh101Lead").filterCutoff(500).envMod(.8).ampDecay(.15).ampSustain(.1)
 ```
 
 | Control | Range | Start | Notes |
@@ -156,7 +156,7 @@ $: note("c3*8").s("sh101Lead").filterCutoff(500).envMod(.8).ampDecay(.15).ampSus
 Saw and pulse with ring mod, high-pass into low-pass.
 
 ```javascript
-$: note("c1 c1 eb1 g1").s("ms20Bass").osc2Detune(0).hpfCutoff(60).filterCutoff(300).filterRes(.8).amp(.4)
+$: note("c1 c1 eb1 g1").s("ms20Bass").osc2Detune(0).hpfCutoff(60).filterCutoff(300).filterRes(.8)
 ```
 
 | Control | Range | Start | Notes |
@@ -185,7 +185,7 @@ $: note("c1 c1 eb1 g1").s("ms20Bass").osc2Detune(0).hpfCutoff(60).filterCutoff(3
 
 ```javascript
 $: note("c2 c2 eb2 c3 c2 g1 bb1 c2").s("acidBass").filterCutoff(sine.range(200,1500).slow(4))
-  .filterRes(.85).accent("0 0 1 0").clip(.6).amp(.5)
+  .filterRes(.85).accent("0 0 1 0").clip(.6)
 ```
 
 | Control | Range | Start | Notes |
@@ -205,7 +205,7 @@ Minimoog style: three oscillators, noise, ladder filter.
 
 ```javascript
 $: note("c1 c1 g1 eb1").s("modelD").osc2Detune(.08).filterCutoff(300).filterRes(.3).envMod(.6)
-  .filterDecay(.3).filterSustain(0).drive(.3).amp(.7)
+  .filterDecay(.3).filterSustain(0).drive(.3)
 ```
 
 **Waves** for `osc1Wave osc2Wave osc3Wave`: 0 triangle, 1 falling saw, 2 rising saw, 3 square,
@@ -261,7 +261,7 @@ Two oscillators, sub, multimode filter, overdrive, delay.
 
 ```javascript
 $: note("c2 g1").s("neutron").osc1Blend(1).lfoRate(.4).lfoToPW1(.8).filterCutoff(700)
-  .filterRes(.4).drive(.3).delMix(.3).release(.5).amp(.6)
+  .filterRes(.4).drive(.3).delMix(.3).release(.5)
 ```
 
 | Control | Range | Start | Notes |
@@ -316,7 +316,7 @@ $: note("c2 g1").s("neutron").osc1Blend(1).lfoRate(.4).lfoToPW1(.8).filterCutoff
 Eight drifting pulses in stereo. **Attack starts at 2 seconds**, so short notes are nearly silent.
 
 ```javascript
-$: note("<[c3,g3] [ab2,eb3]>/2").s("thickPad").ampAttack(.8).filterCutoff(1500).release(2).amp(.4)
+$: note("<[c3,g3] [ab2,eb3]>/2").s("thickPad").ampAttack(.8).filterCutoff(1500).release(2)
 ```
 
 | Control | Range | Start | Notes |
@@ -331,7 +331,7 @@ $: note("<[c3,g3] [ab2,eb3]>/2").s("thickPad").ampAttack(.8).filterCutoff(1500).
 Hollow, gated sine.
 
 ```javascript
-$: note("c3 e3 g3 b3").s("harpy1").freqmod("<1 3>").amp(.5)
+$: note("c3 e3 g3 b3").s("harpy1").freqmod("<1 3>")
 ```
 
 | Control | Range | Start | Notes |
@@ -343,7 +343,7 @@ $: note("c3 e3 g3 b3").s("harpy1").freqmod("<1 3>").amp(.5)
 Three ringing sines, stepped by a slow square LFO.
 
 ```javascript
-$: note("c3 g2").s("dk").lfoRate(4).lfoDepth(.3).amp(.4)
+$: note("c3 g2").s("dk").lfoRate(4).lfoDepth(.3)
 ```
 
 | Control | Range | Start | Notes |
@@ -357,7 +357,7 @@ $: note("c3 g2").s("dk").lfoRate(4).lfoDepth(.3).amp(.4)
 Filtered saw with vibrato that grows over the note.
 
 ```javascript
-$: note("c2 g2").s("cello").ampAttack(.2).ampSustain(.8).rq(.3).amp(1)
+$: note("c2 g2").s("cello").ampAttack(.2).ampSustain(.8).rq(.3)
 ```
 
 | Control | Range | Start | Notes |
@@ -424,7 +424,7 @@ $: note("c3 g3 eb4").s("fm3").f0ratio(3).ampRelease(1.5).pgain(.3)
 fm3 rebuilt for Strudel, with `amp` and `pan`. **`curve` and `boostAtten` are written as positive numbers here.**
 
 ```javascript
-$: note("c3 g3 eb4").s("st_fm3").f0ratio("<3 4 5>").modInd2(1).ampRelease(1.5).amp(.7)
+$: note("c3 g3 eb4").s("st_fm3").f0ratio("<3 4 5>").modInd2(1).ampRelease(1.5)
 ```
 
 | Control | Range | Start | Notes |

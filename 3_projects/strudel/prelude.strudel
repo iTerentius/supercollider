@@ -73,17 +73,22 @@ globalThis.scfn = (name, pat) => nd('scfn', name, pat);
 // The same as nd(), with the effect's controls as functions:
 //   $: fxsDistort.bbits("<8 4>")   =   $: nd('fxsDistort', 'bbits', "<8 4>")
 //   $: fxsGlitch.smear(10).freezeSmear(1)            - chain them; .slow() etc. go last
-Object.entries({
+// A control that only another effect has does nothing (SC posts a note once), so
+// you can swap the effect's name and leave the rest of the chain alone.
+const fxCtls = {
   fxsGreyhole: 'delayTime damp size diff feedback modDepth modFreq amp',
   fxsMod: 'wet1 rate depth mix amp',
   fxsDistort: 'wet1 drive clock bits b1 b2 b3 b4 b5 b6 b7 b8 fxMode shape delTime delFB' +
     ' pitchShift stepRate sf0 sf1 sf2 sf3 filterType filterFreq filterQ naked' +
     ' dressed wet2 brate bbits bmix mute amp wet3 gain wfmix',
   fxsGlitch: 'wet3 rate mix amp wet4 chunk freeze smear freezeSmear',
-}).forEach(([fx, ctls]) => {
-  const names = ctls.split(' ');
+};
+const allFxCtls = [...new Set(Object.values(fxCtls).join(' ').split(' '))];
+Object.keys(fxCtls).forEach((fx) => {
   // Give the result the same functions, so they chain and stay on this effect
-  const chain = (prev) => Object.fromEntries(names.map((c) => [c, (pat) => {
+  const chain = (prev) => Object.fromEntries(allFxCtls.map((c) => [c, (pat, ...rest) => {
+    // chunk(4, fn) and the like: Strudel's own function, not a control
+    if (prev && rest.length) return Object.getPrototypeOf(prev)[c].call(prev, pat, ...rest);
     const next = prev ? stack(prev, nd(fx, c, pat)) : nd(fx, c, pat);
     return Object.assign(next, chain(next));
   }]));

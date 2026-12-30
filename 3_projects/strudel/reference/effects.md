@@ -15,6 +15,7 @@ $: fxsGreyhole.size(sine.range(.5, 3).slow(4).segment(16))    // continuous sign
 - **Start** is the value after `load.scd`. "LFO" means an LFO moves it; setting it yourself ends that LFO.
 - The last value stays when the pattern stops.
 - Controls of one effect chain: `fxsGlitch.smear(10).freezeSmear(1)`. Put `.slow()` and the like last.
+- A control from another effect does nothing, and SC posts `has no control` once. So you can swap `fxsGreyhole` for `fxsDistort` and leave the rest.
 
 ## fxsGreyhole
 

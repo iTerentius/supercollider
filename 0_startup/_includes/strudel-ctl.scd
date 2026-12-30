@@ -10,8 +10,11 @@
 // the first double underscore). nd('fxsA_into_fxsB', 'amt', x) creates that
 // fx-to-fx route if needed. Unknown Ndefs/functions are ignored.
 // Setting a control replaces any LFO mapped to it; the last value stays.
+// A control the effect doesn't have is posted once.
 //
-// Globals: ~strudelFns
+// Also level-matches the custom synths, for Strudel only: see ~strudelTrim.
+//
+// Globals: ~strudelFns, ~strudelTrim
 (
 // Global functions go here. Project-specific ones: add from the project's own
 // files, or live, with ~strudelFns[\name] = { |v| ... };
@@ -21,13 +24,30 @@
     tempo: { |v| ~link.tempo = v.clip(20, 300) / 60 },                  // BPM
 ));
 
+// Level per synth in dB, so they all sit near the samples at the same .gain().
+// Strudel plays every synth at amp 1, which some were never meant for.
+// Change one live with ~strudelTrim[\bass8] = -10; keep it by editing it here.
+~strudelTrim = ~strudelTrim ?? { () };
+~strudelTrim.putAll((
+    bass8: -14, dk: -14, junoChord: -10.5, cello: -10, harpy1: -7.5,
+    moogLead: -1.5, neutron: -1, sh101Lead: 1, thickPad: -2, acidBass: 2, st_fm3: 2,
+    ms20Bass: 4.5, modelD: 5, prophetLead: 6, fm3: 12, fmSaw: 13,
+    kik808: 0, sn808: 3, hh808: 2
+));
+
 if(~dirt.isNil) {
     "[strudelCtl] ~dirt is nil, SuperDirt not started. Reload this file after startup.".warn;
 } {
     var fns = ~strudelFns;   // captured: ~ lookups aren't reliable inside callbacks
+    var trims = ~strudelTrim;
+    var checked = Set.new;
     var env = currentEnvironment;
     ~dirt.receiveAction = { |event|
         var latency = event[\latency] ? 0;
+        var trim = event[\s] !? { trims[event[\s].asSymbol] };
+        if(trim.notNil and: { event[\gain].isNumber }) {
+            event[\gain] = event[\gain] * (trim / 2).dbamp;   // SuperDirt squares gain
+        };
         event.keys.do { |key|
             var str = key.asString, i = str.find("__");
             if(i.notNil and: { i > 0 }) {
@@ -61,6 +81,15 @@ if(~dirt.isNil) {
                                 and: { Ndef.dictFor(s).envir[from].notNil }) {
                                 ~fxRoute.(from, to, val);
                             };
+                        };
+                    };
+                    if(checked.includes(key).not and: { Ndef.dictFor(s).envir[target].notNil }) {
+                        checked.add(key);
+                        // not controlKeys: that lists anything ever .set, real or not
+                        if(Ndef(target).objects.asArray.any { |o|
+                            o.controlNames.asArray.any { |c| c.name == name }
+                        }.not) {
+                            "[strudelCtl] % has no control '%', ignored.".format(target, name).postln;
                         };
                     };
                     if(val.isNumber and: { Ndef.dictFor(s).envir[target].notNil }) {
