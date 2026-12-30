@@ -14,6 +14,7 @@ $: fxsGreyhole.size(sine.range(.5, 3).slow(4).segment(16))    // continuous sign
 - **Range** is the useful range. `0 or 1` is a switch, `0 1 2 3` a list of modes. "Blends" means in-between values work.
 - **Start** is the value after `load.scd`. "LFO" means an LFO moves it; setting it yourself ends that LFO.
 - The last value stays when the pattern stops.
+- Controls of one effect chain: `fxsGlitch.smear(10).freezeSmear(1)`. Put `.slow()` and the like last.
 
 ## fxsGreyhole
 
@@ -149,6 +150,7 @@ No effect once running: `chunk` (the FFT size, 2048, is fixed when the effect st
 
 ```javascript
 $: fxsGlitch.freeze("<0 0 0 1>")
+$: fxsGlitch.smear(10).freezeSmear("<0 1>")     // smear is only heard with freezeSmear up
 ```
 
 ## Sends and routes
