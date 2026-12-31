@@ -1,0 +1,58 @@
+link()
+$: scfn('tempo', "90")
+
+// ---------- FORM ----------
+const sec = (name, bars) => [bars, pure(name).slow(bars)]
+const form = arrange(
+  sec('pA', 8),
+  sec('pB', 8),
+  sec('pC', 8),
+)
+const per = (parts) => form.pickRestart(parts)
+
+// ---------- CHORDS ----------
+const song = per({
+  pA: chord("Dm Am Em G".slow(4)),
+  pB: chord("Dm F C Am".slow(4)),
+  pC: chord("G F C Am".slow(4)),
+})
+
+// ---------- FX ----------
+_$: nd('ins3_to_s1', 'amt', .4)
+_$: fxsGreyhole.size(1).feedback(.5)
+
+// ---------- DRUMS : ins1 ----------
+const bd = {
+  a: n("0 ~ 0 ~").s("Bass_Drums"),
+  b: n("0 ~ [~ 0] 0").s("Bass_Drums"),
+  x: "~",
+}
+$: per({
+    pA: "a".pick(bd),
+    pB: "<b@7 x>".pick(bd),
+    pC: "<a b>".pick(bd),
+  })
+  .orbit(0)
+
+$: n(per({ pA: "~", pB: "0*8", pC: "[0 1]*8" }))
+  .s("Hats")
+  .orbit(1)
+
+// ---------- BASS : ins3 ----------
+$: n(per({ pA: "0*4", pB: "<[0 ~ 0 [0 0]]!7 0*8>", pC: "0(3,8)" }))
+  .set(song).mode("root:d3").voicing()
+  .s("bass8")
+  .orbit(2)
+
+// ---------- CHORDS : ins4 ----------
+$: song
+  .struct(per({ pA: "x", pB: "[~ x]*2", pC: "x(3,8)" }))
+  .mode("root:d4").voicing()
+  .s("junoChord")
+  .orbit(3)
+
+// ---------- ARP : ins5 ----------
+$: n(per({ pA: "~", pB: "0 1 2 3 4 3 2 1", pC: "[0 2 4 2]*2" }))
+  .set(song).voicing()
+  .s("harpy1")
+  .orbit(4)

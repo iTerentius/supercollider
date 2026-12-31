@@ -162,7 +162,7 @@ $: nd('fxsDistort_into_fxsGreyhole', 'amt', "<0 0.5>")    // effect into effect
 $: nd('dry_mix', 'ins1_dry', "<1 0>")                     // track 1's dry level
 ```
 
-All 0 to 1. Any track (`ins1` to `ins12`) into `s1` to `s4`, any effect into any other.
+All 0 to 1. Sends and routes start at 0, dry at 1. Any track (`ins1` to `ins12`) into `s1` to `s4`, any effect into any other.
 Keep effect-into-effect loops at 0.2 or lower.
 
 ## Track strips

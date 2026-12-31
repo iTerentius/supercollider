@@ -25,8 +25,11 @@ Orbits count from 0 and ins from 1: `.orbit(2)` is `ins3`.
 
 ## Start a session
 
-1. Start SC. `startup.scd` runs `boot.scd`: 808_kit samples, effects, knobs, starting send levels.
+1. Start SC. `startup.scd` runs `boot.scd`: 808_kit samples, effects, knobs. All sends start at 0.
 2. Open a `.strudel` file. `<C-CR>` evaluates, `<leader>ss` stops. The prelude loads on connect.
+
+New song: copy [reference/template.strudel](reference/template.strudel). How it works:
+[reference/song-structure.md](reference/song-structure.md).
 
 Per file, as ordinary lines (single quotes; repeats are ignored):
 
@@ -178,7 +181,7 @@ On bank 1, Record Arm picks the effect: 1 Greyhole, 2 Mod, 3 Distort, 4 Glitch.
 
 | File | Holds |
 |---|---|
-| `boot.scd` | what loads at startup, send levels, `record`, `loadSamples` |
+| `boot.scd` | what loads at startup, `record`, `loadSamples` |
 | `lib/fxSends.scd` | effects, LFOs, send faders: the file to edit |
 | `lib/fxKnobs.scd` | APC40 device knob table |
 | `prelude.strudel` | `nd`, `scfn` and other Strudel helpers |

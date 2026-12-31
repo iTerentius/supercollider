@@ -16,19 +16,13 @@ var loaded = Set.new, lastRec, recording = false;
 // ---- effects, knobs ----
 (dir +/+ "load.scd").load;
 
-// ---- starting send levels: one row per track, s1..s4 (Greyhole Mod Distort Glitch) ----
+// ---- every send starts at 0 (dry). Turn them on per file:
+//   $: nd('ins3_to_s1', 'amt', .5)      s1..s4 = Greyhole Mod Distort Glitch
 {
-    [
-        [\ins1, 0.9, 0.0, 0.5, 0.8],
-        [\ins2, 0.5, 0.0, 0.0, 0.9],
-        [\ins3, 0.7, 0.0, 1.0, 1.0],
-        [\ins4, 0.8, 0.9, 1.0, 1.0],
-        [\ins5, 0.0, 0.9, 1.0, 1.0],
-        [\ins9, 0.0, 0.0, 1.0, 1.0],
-    ].do { |row|
+    (1..12).do { |n|
         // set the taps directly: ~fxSetSend rebuilds the sum on every call
-        [\s1, \s2, \s3, \s4].do { |send, i|
-            Ndef(~fxTapName.(row[0], send)).set(\amt, row[i + 1]);
+        [\s1, \s2, \s3, \s4].do { |send|
+            Ndef(~fxTapName.(("ins" ++ n).asSymbol, send)).set(\amt, 0);
         };
     };
     "Strudel setup ready.".postln;
