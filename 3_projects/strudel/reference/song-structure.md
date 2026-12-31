@@ -12,17 +12,34 @@ The rule: **write per section only what changes per section.**
 
 ```javascript
 const sec = (name, bars) => [bars, pure(name).slow(bars)]
-const form = arrange(
+const order = arrange(
   sec('pA', 8),
   sec('pB', 8),
   sec('pC', 8),
 )
+const form = order
 const per = (parts) => form.pickRestart(parts)
 ```
 
 - `sec('pA', 8)`: a section name and its length in bars. Names need **single quotes**.
 - Repeat a section by listing it again. Comment a line out to drop it.
 - `per({ pA: ..., pB: ..., pC: ... })`: one value per section. Each starts from its beginning when the section does.
+
+## Playing sections live
+
+Swap `order` for `go` and nothing else changes:
+
+```javascript
+const form = go('pB')
+```
+
+- Change the name and evaluate. It switches at the **next bar line** and starts that section from its first bar.
+- The section repeats until you name another, so it works for drones and for writing one part at a time.
+- Evaluating with the same name keeps it running, so you can edit the parts as you go.
+- **Edits to the parts are heard at once.** Only the section change waits for the bar.
+- Evaluating in the last third of a second before a bar line switches one bar later.
+- After stopping, it starts from the top of the section you named.
+- Put `order` back to play the whole song.
 
 ## Chords
 

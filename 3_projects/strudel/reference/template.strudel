@@ -3,11 +3,12 @@ $: scfn('tempo', "90")
 
 // ---------- FORM ----------
 const sec = (name, bars) => [bars, pure(name).slow(bars)]
-const form = arrange(
+const order = arrange(
   sec('pA', 8),
   sec('pB', 8),
   sec('pC', 8),
 )
+const form = order          // live: go('pA')
 const per = (parts) => form.pickRestart(parts)
 
 // ---------- CHORDS ----------

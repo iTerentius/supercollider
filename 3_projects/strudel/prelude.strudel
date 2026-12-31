@@ -104,6 +104,37 @@ globalThis.loadSamples = (...paths) => stack(...paths.map((p) => scfn('samples',
 globalThis.record = (what, name = 'strudel') =>
   scfn('record', pure(typeof what === 'string' ? name + ':' + what : what));
 
+// Play song sections live: const form = go('pA')
+// Change the name and evaluate: it switches at the next bar line, starts that
+// section from its beginning and holds it. The same name again changes nothing.
+// See reference/song-structure.md.
+globalThis.goState ??= { list: [], cps: 0.5 };   // list: [bar it starts at, name]
+globalThis.go = (name) => {
+  const st = globalThis.goState;
+  const now = getTime();   // position in bars; 0 when stopped
+  if (now <= 0 || !st.list.length) {
+    st.list = [[Math.floor(now), name]];
+  } else {
+    // the scheduler has already played about 0.25 s ahead: don't switch inside that
+    const at = Math.ceil(now + 0.3 * st.cps);
+    st.list = st.list.filter(([bar]) => bar < at).slice(-2);
+    if (st.list.at(-1)?.[1] !== name) st.list.push([at, name]);
+  }
+  return new Pattern((state) => {
+    if (state.controls.cyclist) {   // real playback, not a visualiser looking ahead
+      st.cps = state.controls._cps ?? st.cps;
+      const last = st.list.at(-1);
+      // stopped and started again: carry on with the latest section from the top
+      if (getTime() < last[0] - 2) st.list = [[0, last[1]]];
+    }
+    return st.list.flatMap(([bar, sec], i) => {
+      const whole = new TimeSpan(Fraction(bar), Fraction(st.list[i + 1]?.[0] ?? bar + 1e6));
+      const part = whole.intersection(state.span);
+      return part ? [new Hap(whole, part, sec)] : [];
+    });
+  });
+};
+
 // Strudel's evaluate() always expects the last expression to be a Pattern
 // (its REPL model treats every eval as "this is what's now playing") - a
 // file of nothing but assignments ends in an implicit `undefined`, which it
