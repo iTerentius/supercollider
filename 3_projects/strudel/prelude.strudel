@@ -108,10 +108,13 @@ globalThis.record = (what, name = 'strudel') =>
 // Change the name and evaluate: it switches at the next bar line, starts that
 // section from its beginning and holds it. The same name again changes nothing.
 // See reference/song-structure.md.
+// The server has two copies of Strudel's core; only this one's clock is running
+// (the global getTime() fails with 'no time set').
+const { getTime: songPosition } = await import('@strudel/core/time.mjs');
 globalThis.goState ??= { list: [], cps: 0.5 };   // list: [bar it starts at, name]
 globalThis.go = (name) => {
   const st = globalThis.goState;
-  const now = getTime();   // position in bars; 0 when stopped
+  const now = songPosition();   // position in bars; 0 when stopped
   if (now <= 0 || !st.list.length) {
     st.list = [[Math.floor(now), name]];
   } else {
@@ -125,7 +128,7 @@ globalThis.go = (name) => {
       st.cps = state.controls._cps ?? st.cps;
       const last = st.list.at(-1);
       // stopped and started again: carry on with the latest section from the top
-      if (getTime() < last[0] - 2) st.list = [[0, last[1]]];
+      if (songPosition() < last[0] - 2) st.list = [[0, last[1]]];
     }
     return st.list.flatMap(([bar, sec], i) => {
       const whole = new TimeSpan(Fraction(bar), Fraction(st.list[i + 1]?.[0] ?? bar + 1e6));
