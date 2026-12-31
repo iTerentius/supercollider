@@ -70,11 +70,45 @@ Any control:
 
 ```javascript
 $: n("0 1 2 3 4 3 2 1").set(song).voicing().s("moogLead")
-  .filterCutoff(per({ pA: 400, pB: 1200, pC: sine.range(400, 3000).slow(8).segment(64) }))
+  .filterCutoff(per({ pA: 400, pB: 1200, pC: sine.range(400, 3000).slow(8).segment(8) }))
   .orbit(4)
 ```
 
 `n` picks notes from the chord: 0 is the lowest, 1 the next. `mode("root:d3")` plays the chord's root, near d3.
+
+## Effects as song parts
+
+`per` works the same way on sends and effect controls. Tracks are `ins1` = `.orbit(0)`, `ins3` = `.orbit(2)` and so on.
+Effects are `s1` Greyhole, `s2` Mod, `s3` Distort, `s4` Glitch.
+
+Send a track to an effect in some sections only. 0 is off, 1 is full:
+
+```javascript
+$: nd('ins3_to_s3', 'amt', per({ pA: 0, pB: 0, pC: .4 }))
+```
+
+Throw only the last bar of a section into the reverb. The tail rings on into the next one:
+
+```javascript
+$: nd('ins5_to_s1', 'amt', per({ pA: 0, pB: "<0!7 .8>", pC: 0 }))
+```
+
+Change the effect itself: steps per bar, or a build across the section:
+
+```javascript
+$: fxsDistort.fxMode(0).drive(per({ pA: 1, pB: 1, pC: "<2 4 6 8>" }))
+$: fxsGreyhole.feedback(per({ pA: .4, pB: .4, pC: saw.range(.4, .85).slow(8).segment(8) }))
+```
+
+Only the effect, without the clean sound (needs a send to be up):
+
+```javascript
+$: nd('dry_mix', 'ins3_dry', per({ pA: 1, pB: 1, pC: 0 }))
+```
+
+- **Use 0 for off, not `"~"`.** An effect keeps its last value, so `"~"` means "leave it as it was".
+- For a build, `.slow(8)` matches the section's bars and `.segment(8)` is 8 steps per bar.
+- Stopping or muting a line also leaves the last value in place.
 
 ## Several grooves in one section
 

@@ -17,9 +17,15 @@ const song = per({
   pC: chord("G F C Am".slow(4)),
 })
 
-// ---------- FX ----------
-_$: nd('ins3_to_s1', 'amt', .4)
-_$: fxsGreyhole.size(1).feedback(.5)
+// ---------- FX : s1 Greyhole, s2 Mod, s3 Distort, s4 Glitch ----------
+$: nd('ins5_to_s1', 'amt', per({ pA: 0, pB: "<.2!7 .8>", pC: .5 }))
+$: nd('ins3_to_s3', 'amt', per({ pA: 0, pB: 0, pC: .4 }))
+$: fxsGreyhole
+  .size(per({ pA: 1, pB: 1, pC: 3 }))
+  .feedback(per({ pA: .4, pB: .4, pC: saw.range(.4, .85).slow(8).segment(8) }))
+$: fxsDistort
+  .fxMode(0)
+  .drive(per({ pA: 1, pB: 1, pC: "<2 4 6 8>" }))
 
 // ---------- DRUMS : ins1 ----------
 const bd = {
